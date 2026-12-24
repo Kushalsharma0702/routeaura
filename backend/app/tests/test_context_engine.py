@@ -136,17 +136,23 @@ def test_delay_moves_or_removes_unlocked_low_relevance_stops_and_never_touches_l
         stop("nice", CITY, minutes=120, score=0.9),
         stop("meh", JANTAR, minutes=120, score=0.2),
     ]
-    changes, notes = ce.plan_delay(today, set(), 11 * 60, 1, True, p)  # 11:00: 7 h left for 6 h of visits + lunch + hops
+    changes, notes = ce.plan_delay(today, set(), 11 * 60, 1, {2: []}, p)  # 11:00: 7 h left for 6 h of visits + lunch + hops
     assert (
         [c["name"] for c in changes] == ["Meh"]
         and changes[0]["action"] == "move"
         and changes[0]["to_day"] == 2
         and not notes
     )
-    changes, _ = ce.plan_delay(today, set(), 11 * 60, 1, False, p)
+    changes, _ = ce.plan_delay(today, set(), 11 * 60, 1, {}, p)
     assert changes[0]["action"] == "remove"
-    changes, notes = ce.plan_delay([stop("a", HAWA, minutes=300, locked=True)], set(), 15 * 60, 1, True, p)
+    changes, notes = ce.plan_delay([stop("a", HAWA, minutes=300, locked=True)], set(), 15 * 60, 1, {2: []}, p)
     assert changes == [] and any("Locked activities cannot all fit" in n for n in notes)
-    assert ce.plan_delay(today, {"must", "nice", "meh"}, 10 * 60, 1, True, p) == ([], ["Nothing is left to do today."])
-    ok, _ = ce.plan_delay(today, set(), 9 * 60, 1, True, p)
+    assert ce.plan_delay(today, {"must", "nice", "meh"}, 10 * 60, 1, {2: []}, p) == ([], ["Nothing is left to do today."])
+    ok, _ = ce.plan_delay(today, set(), 9 * 60, 1, {2: []}, p)
     assert ok == []  # on schedule: no change proposed
+    # regression: a full next day is skipped in favour of a later day with room, never overfilled
+    full = [stop("long", HAWA, minutes=480)]
+    changes, _ = ce.plan_delay(today, set(), 11 * 60, 1, {2: full, 3: []}, p)
+    assert [(c["action"], c["to_day"]) for c in changes] == [("move", 3)]
+    changes, _ = ce.plan_delay(today, set(), 11 * 60, 1, {2: full}, p)
+    assert [c["action"] for c in changes] == ["remove"]

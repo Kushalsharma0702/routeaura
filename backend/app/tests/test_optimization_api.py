@@ -139,7 +139,7 @@ def test_user_added_and_locked_activities_are_always_preserved(client, tok, trip
     )
     o = optimize(
         client, tok, trip, weights={"preference": 0}
-    ).json()  # preference weight 0 makes dropping free for optional activities
+    ).json()  # locked stays kept even when preferences are ignored
     kept = {s["name"] for d in o["after"]["days"] for s in d["stops"]}
     assert "Amber Fort" in kept
     assert all(d["reason"] for d in o["dropped"])

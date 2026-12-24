@@ -39,6 +39,7 @@ def create_app() -> FastAPI:
         version="0.1.0",
         docs_url="/docs" if settings.environment != "production" else None,
         redoc_url=None,
+        openapi_url="/openapi.json" if settings.environment != "production" else None,
     )
 
     app.add_middleware(
@@ -53,7 +54,10 @@ def create_app() -> FastAPI:
     async def request_context(request: Request, call_next):
         request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
         length = request.headers.get("content-length")
-        if length and length.isdigit() and int(length) > settings.max_request_bytes:
+        limit = settings.max_request_bytes
+        if request.url.path.endswith("/assistant/voice/transcribe"):
+            limit = settings.speech_max_audio_bytes + 100_000  # multipart overhead
+        if length and length.isdigit() and int(length) > limit:
             return JSONResponse(
                 {"error": {"code": "payload_too_large", "message": "Request body too large",
                            "details": None}},

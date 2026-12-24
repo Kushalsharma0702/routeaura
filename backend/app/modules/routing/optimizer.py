@@ -12,8 +12,11 @@ What this is and is not
 * It orders stops using a TRAVEL MATRIX. The matrix comes from a routing provider; with no provider it is the
   great-circle estimate and is labelled as such. This is vehicle-routing / TSP-style *ordering*; it is not
   road-network pathfinding (see graph.py for Dijkstra / A*).
-* preference_penalty = cost of dropping an optional activity (scaled by its relevance score) + a small penalty for
-  visiting high-score activities late in the day + a soft per-day load-balance term.
+* An optional activity is dropped only when it cannot fit (day length, opening hours or budget): the price of dropping
+  is far above any travel cost, so travel is never "saved" by skipping a stop. The relevance score decides which one
+  goes first when not all of them fit.
+* preference_penalty = a small penalty for visiting high-score activities late in the day + a soft per-day
+  load-balance term.
 * The returned plan is re-evaluated by the planner's own scheduler (authoritative), so reported times and
   violations are consistent with the rest of the app.
 """
@@ -30,6 +33,8 @@ from app.integrations.routing.base import TravelMatrix
 from app.modules.itinerary import planner as pl
 
 SCALE = 100  # integer cost units per 1.0 of objective (OR-Tools needs integers)
+DROP_BASE = 1_000_000  # objective units; far above any travel cost the request weight limits allow
+DROP_PER_SCORE = 1_000  # among activities that cannot all fit, the least relevant is dropped first
 LATE_BOUND_MIN = 14 * 60  # high-score activities are preferred before 14:00
 
 
@@ -183,10 +188,10 @@ def _solve(
     for v in range(p.days):
         count.SetCumulVarSoftUpperBound(routing.End(v), target, int(round(SCALE * 3 * w.preference)))
 
-    # optional activities may be dropped at a price that grows with their relevance; locked ones may not
+    # optional activities may be dropped only if they cannot fit (see DROP_BASE); locked ones may not
     for i, a in enumerate(live, 1):
         if not a.locked:
-            routing.AddDisjunction([manager.NodeToIndex(i)], int(round(SCALE * w.preference * (60 + 240 * a.score))))
+            routing.AddDisjunction([manager.NodeToIndex(i)], int(round(SCALE * (DROP_BASE + DROP_PER_SCORE * a.score))))
 
     if use_break:
         visit_transit = [service[manager.IndexToNode(k)] for k in range(routing.Size())]
@@ -219,7 +224,7 @@ def _solve(
             idx = sol.Value(routing.NextVar(idx))
         days.append(seq)
     dropped = [
-        (a.id, "dropped by the optimizer: low relevance versus the time/travel it costs")
+        (a.id, "it does not fit in the trip days with their hours and breaks")
         for a in live
         if a.id not in visited
     ]

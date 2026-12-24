@@ -4,7 +4,7 @@ Part A, route optimisation: the same activity set per trip, three orderings judg
   original          : the plan as first built (top-scored activities in recommendation order, ~3 per day)
   nearest_neighbour : activities re-ordered per day with a greedy nearest-neighbour heuristic (days unchanged)
   ortools_locked    : OR-Tools, all activities locked (identical set; may reassign days/order)
-  ortools_free      : OR-Tools, optional activities may be dropped (relevance vs. travel trade-off)
+  ortools_free      : OR-Tools, optional activities may be dropped when they do not fit (hours, day length, budget)
 Part B, shortest paths: Dijkstra vs A* on random geometric graphs (parity and search effort).
 Part C, context adaptation: latency and effect of the pure adaptation engine on synthetic forecasts.
 """
@@ -17,6 +17,7 @@ import math
 import random
 import statistics
 import time
+import zlib
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -329,7 +330,7 @@ def _stop(c: pl.Candidate, rng: random.Random) -> ce.Stop:
         name=c.name,
         lat=c.lat,
         lng=c.lng,
-        category=f"c{hash(c.id) % 3}",
+        category=f"c{zlib.crc32(c.id.encode()) % 3}",  # hash() is salted per process
         is_outdoor=c.is_outdoor,
         duration_min=c.duration_min,
         cost_minor=c.cost_minor,

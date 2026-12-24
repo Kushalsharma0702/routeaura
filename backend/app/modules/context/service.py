@@ -331,8 +331,8 @@ class ContextService:
                     "user_reported",
                     r.fetched_at.isoformat(),
                 )
-                next_room = day < it.days and len(days[day + 1]) < p.max_per_day
-                ch, dn = ce.plan_delay(days[day], done, pl_["current_time_min"], day, next_room, p)
+                later = {d: days.get(d, []) for d in range(day + 1, it.days + 1)}
+                ch, dn = ce.plan_delay(days[day], done, pl_["current_time_min"], day, later, p)
                 notes.extend(dn)
                 if ch:
                     changes_by_issue.append((issue, ch, {}))

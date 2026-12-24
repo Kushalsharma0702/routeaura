@@ -136,6 +136,16 @@ describe('ContextPanel', () => {
     expect(screen.queryByRole('button', { name: 'Approve change' })).not.toBeInTheDocument();
   });
 
+  it('tells the traveler when a reported problem has no suggestion', async () => {
+    const user = userEvent.setup();
+    const issue = { type: 'closure', day: 1, activity_id: 'act2', evidence: 'you reported Amber Fort is closed', source: 'user_reported', fetched_at: null, reason: 'no suitable published alternative' };
+    mockApi(base({ 'POST /itineraries/it1/adapt': { issues: [issue], proposals: [], unresolved: [issue], stale_days: [], notes: [], latency_ms: 1 } }));
+    view();
+    await user.click(await screen.findByRole('button', { name: 'Check conditions' }));
+    expect(await screen.findByRole('alert', { name: 'Problems without a suggestion' })).toHaveTextContent('you reported Amber Fort is closed. No change could be suggested (no suitable published alternative)');
+    expect(screen.queryByText('No suggestions yet.')).not.toBeInTheDocument();
+  });
+
   it('rejects a proposal without touching the itinerary', async () => {
     const user = userEvent.setup();
     const state = { p: [makeProposal()] };

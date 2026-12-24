@@ -68,6 +68,10 @@ T: dict[str, dict[str, str]] = {
         "en": "I couldn't find that among the published places for {dest}.",
         "hi": "{dest} के प्रकाशित स्थानों में मुझे वह नहीं मिला।",
     },
+    "manage_booking": {
+        "en": "I can't cancel, pay for or refund a booking. Please do that on the My Bookings page.",
+        "hi": "मैं बुकिंग रद्द, भुगतान या रिफंड नहीं कर सकता। कृपया यह “मेरी बुकिंग” पेज पर करें।",
+    },
     "bookings_none": {"en": "You don't have any bookings yet.", "hi": "आपकी अभी कोई बुकिंग नहीं है।"},
     "bookings_header": {"en": "Your recent bookings:", "hi": "आपकी हाल की बुकिंग:"},
     "booking_line": {"en": "{ref}: {hotel}, {ci} to {co}, {status}", "hi": "{ref}: {hotel}, {ci} से {co}, {status}"},

@@ -37,6 +37,7 @@ INTENTS = {
     "add",
     "move",
     "booking",
+    "manage_booking",
     "hotels",
     "yes",
     "no",
@@ -114,7 +115,7 @@ class AssistantService:
     # ------------------------------------------------------------------ understanding
     def _understand(self, text: str, lang: str, names: dict[str, str]) -> nlu.Understanding:
         rules = nlu.understand(text, lang, names)
-        if self.llm.name == "none" or rules.intent in ("yes", "no"):
+        if self.llm.name == "none" or rules.intent in ("yes", "no", "manage_booking"):
             return rules
         try:
             raw = self.llm.complete(
@@ -272,6 +273,8 @@ class AssistantService:
             return self._edit(user, intent, s, lang, state, actions, cards)
         if intent == "booking":
             return self._bookings(user, lang, actions, cards)
+        if intent == "manage_booking":
+            return tr("manage_booking", lang) + "\n" + self._bookings(user, lang, actions, cards)
         if intent == "hotels":
             return self._hotels(user, s.destination or state.get("destination"), lang, dests, actions, cards)
         return tr("unknown", lang)

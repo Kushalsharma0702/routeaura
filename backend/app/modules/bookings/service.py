@@ -337,6 +337,9 @@ class BookingService:
     def pay(self, user: User, booking_id: uuid.UUID, method: str, key: str) -> BookingOut:
         if not key or len(key) > 80:
             raise AppError(422, "idempotency_key_required", "An Idempotency-Key header (max 80 chars) is required")
+        s = get_settings()
+        if s.environment == "production" and self.payments.name == "development" and not s.allow_simulated_payments:
+            raise AppError(503, "payments_unavailable", "Online payment is not available yet")
         b = self._own(user, booking_id, lock=True)
         prior = next((p for p in b.payments if p.kind == "charge" and p.idempotency_key == key), None)
         if prior is not None:

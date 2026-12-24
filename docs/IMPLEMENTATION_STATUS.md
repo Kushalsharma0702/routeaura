@@ -71,4 +71,4 @@ _Last updated: 2026-11-11_
 4. Mobile bottom nav is limited to 6 items. (Packages/routes mock pages were removed in Wave 3.)
 5. Evaluation results are synthetic and share signal families with the scorer (see the research docs for limits); no user study exists.
 6. `group_size` and `accommodation_preference` are stored but not scored (no catalogue data); the API says so in `notes`.
-7. Docker images and GitHub Actions have still not been run end to end (planned for the final release phase). Rate limiting is per-process.
+7. The Docker stack was built and tested in a browser in production mode on 2026-12-24. GitHub Actions has not been run. Rate limiting is per-process.

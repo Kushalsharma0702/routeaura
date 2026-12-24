@@ -13,7 +13,7 @@ const numbered = (n: string, color: string) => L.divIcon({
 
 function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap();
-  useEffect(() => { if (points.length) map.fitBounds(points, { padding: [30, 30], maxZoom: 15 }); }, [map, points]);
+  useEffect(() => { if (points.length) map.fitBounds(points, { padding: [30, 30], maxZoom: 15, animate: false }); }, [map, points]);
   return null;
 }
 

@@ -140,3 +140,23 @@ def test_name_matching_is_conservative():
     assert nlu.match_name("add the amber fort to day 2", names) == "b"
     assert nlu.match_name("remove the palace", {"c": "City Palace", "e": "Royal Palace"}) is None  # ambiguous
     assert nlu.match_name("remove everything", names) is None and nlu.match_name("", names) is None
+
+
+@pytest.mark.parametrize(
+    "text,lang",
+    [
+        ("cancel my booking", "en"),
+        ("cancel booking RA-AXSFEHRA", "en"),
+        ("cancel my hotel", "en"),
+        ("refund my reservation", "en"),
+        ("pay for my booking", "en"),
+        ("मेरी बुकिंग रद्द करो", "hi"),
+    ],
+)
+def test_money_requests_about_bookings_are_not_read_as_no(text, lang):
+    assert nlu.understand(text, lang, DESTS).intent == "manage_booking"
+
+
+@pytest.mark.parametrize("text", ["cancel", "no", "cancel that", "stop"])
+def test_a_bare_cancel_still_answers_a_confirmation(text):
+    assert nlu.understand(text, "en", DESTS).intent == "no"

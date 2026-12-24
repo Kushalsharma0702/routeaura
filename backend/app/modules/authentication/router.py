@@ -10,7 +10,9 @@ from app.schemas.auth import AuthOut, LoginIn, RegisterIn
 from app.schemas.user import UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-_limit = Depends(rate_limit("auth", limit=10, window_s=60))
+_limit = Depends(rate_limit("auth", limit=10, window_s=60))  # password guessing: register and login
+# Every page load refreshes the session, so it must not share (or be as tight as) the password limit.
+_refresh_limit = Depends(rate_limit("refresh", limit=60, window_s=60))
 COOKIE_PATH = "/api/v1/auth"
 
 
@@ -48,7 +50,7 @@ def login(data: LoginIn, response: Response, db: DbSession) -> AuthOut:
     return AuthOut(access_token=access, expires_in=expires_in, user=UserOut.model_validate(user))
 
 
-@router.post("/refresh", response_model=AuthOut, dependencies=[_limit])
+@router.post("/refresh", response_model=AuthOut, dependencies=[_refresh_limit])
 def refresh(
     response: Response,
     db: DbSession,

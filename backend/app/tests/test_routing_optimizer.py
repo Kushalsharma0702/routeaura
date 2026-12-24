@@ -99,14 +99,20 @@ def test_locked_activities_are_never_dropped_but_optional_ones_can_be():
     )  # far, low-relevance optional one is dropped with a reason
 
 
-def test_preference_weight_keeps_a_relevant_optional_activity():
-    must = [act("m1", 3, 120), act("m2", 5, 120)]
-    far = act("far", 30, 60, score=0.95, locked=False)
-    acts = must + [far]
-    pts, m, p = setup(acts)
-    assert "far" not in {i for d in op.optimize(acts, p, m, op.OptWeights(preference=0.0)).days for i in d}
-    assert "far" in {i for d in op.optimize(acts, p, m, op.OptWeights(preference=50.0)).days for i in d}
+@pytest.mark.parametrize("preference", [0.0, 1.0, 100.0])
+def test_optional_stops_that_fit_are_never_dropped_to_save_travel(preference):
+    # regression: low-relevance stops tens of km apart were all dropped, leaving an empty plan with "-100% distance"
+    acts = [act(f"o{i}", x, 60, score=0.0, locked=False) for i, x in enumerate((25, 50, 75, 100))]
+    pts, m, p = setup(acts, days=3)
+    res = op.optimize(acts, p, m, op.OptWeights(preference=preference, distance=100, time=100, cost=100))
+    assert sorted(i for d in res.days for i in d) == ["o0", "o1", "o2", "o3"] and res.dropped == []
 
+
+def test_the_least_relevant_stop_is_dropped_when_not_all_fit():
+    acts = [act(i, x, 200, score=sc, locked=False) for i, x, sc in (("hi", 3, 0.9), ("lo", 4, 0.1), ("mid", 5, 0.5))]
+    pts, m, p = setup(acts)  # one day holds two of these visits, not three
+    res = op.optimize(acts, p, m)
+    assert {i for d in res.days for i in d} == {"hi", "mid"} and [i for i, _ in res.dropped] == ["lo"]
 
 def test_distance_and_time_weights_change_the_objective_not_feasibility():
     acts = [act("a", 20), act("b", 2), act("c", 18), act("d", 4)]

@@ -157,7 +157,21 @@ npm run dev                     # proxies /api to :8000
 ```
 
 Tests: `cd backend && uv run pytest -q` and `npm test`.
-Docker: copy `.env.example` to `.env`, fill the secrets, then `docker compose up --build` (**not yet verified end to end**, see [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
+### Deploy with Docker
+
+```bash
+cp .env.example .env     # set POSTGRES_PASSWORD, JWT_SECRET and CORS_ORIGINS (your public address)
+docker compose up -d --build
+docker compose exec backend python -m app.scripts.create_admin --email you@example.com --name "Your Name"
+```
+
+The stack runs in production mode and publishes only the web server (port 8080). Before exposing it to the internet:
+
+* Put a TLS proxy in front, add HSTS there, and follow the `set_real_ip_from` note in [deploy/nginx.conf](deploy/nginx.conf).
+* **Payments are refused** because no real gateway is integrated. `ALLOW_SIMULATED_PAYMENTS=true` enables the simulator for demos only.
+* The catalogue starts empty. Add real destinations and hotels on the admin pages.
+* Set up database backups. None are included.
+* Run one API container: rate limits are held in memory.
 
 Reproduce the research charts: from `backend/`, run `uv run python -m app.scripts.evaluate_recommendations --seeds 42 43 44 45 46 --out ../docs/research/results` (likewise `evaluate_itineraries` and `evaluate_routing`), then `uv run --with matplotlib python ../docs/images/make_charts.py`. Every bar is read from `docs/research/results/*.json`.
 

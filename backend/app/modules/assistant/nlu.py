@@ -152,6 +152,19 @@ KEYWORDS: dict[str, dict[str, list[str]]] = {
     "greeting": {"en": ["hello", "hi", "hey", "good morning", "good evening"], "hi": ["नमस्ते", "नमस्कार", "हैलो", "हेलो"]},
     "help": {"en": ["help", "what can you do", "how do you work"], "hi": ["मदद", "सहायता", "क्या कर सकते"]},
 }
+# Cancelling, paying and refunding happen on the My Bookings page. These requests must not be read as a bare "no".
+MONEY_ACTIONS = ["cancel", "refund", "रद्द", "कैंसल", "कैंसिल", "रिफंड", "रिफ़ंड"]
+PAY_ACTIONS = ["pay", "payment", "भुगतान", "पेमेंट"]
+BOOKING_NOUNS = ["booking", "bookings", "reservation", "reservations", "बुकिंग", "आरक्षण"]
+STAY_NOUNS = ["hotel", "hotels", "room", "rooms", "stay", "होटल", "कमरा", "कमरे"]
+BOOKING_REF = re.compile(r"(?<![a-z])ra-[a-z0-9]{8}(?![a-z0-9])")
+
+
+def _manages_booking(t: str) -> bool:
+    booking = _has(t, BOOKING_NOUNS) or bool(BOOKING_REF.search(t))
+    return (_has(t, MONEY_ACTIONS) and (booking or _has(t, STAY_NOUNS))) or (_has(t, PAY_ACTIONS) and booking)
+
+
 ORDER = ["remove", "move", "add", "show", "plan", "booking", "hotels", "recommend", "help", "greeting"]
 
 
@@ -325,6 +338,8 @@ def understand(text: str, language: str, destinations: dict[str, str]) -> Unders
     slots.day = m
     slots.activity_text = text
     langs = ("en", "hi")
+    if _manages_booking(t):
+        return Understanding("manage_booking", slots, language)
     for intent in ("yes", "no"):
         if len(t.split()) <= 4 and any(_has(t, KEYWORDS[intent][lang], whole=True) for lang in langs):
             return Understanding(intent, slots, language)

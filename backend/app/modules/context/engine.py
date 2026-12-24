@@ -198,17 +198,18 @@ def simulate(days: dict[int, list[Stop]], p: pl.PlanParams) -> dict:
 
 
 def plan_delay(
-    stops_today: list[Stop], completed: set[str], current_min: int, day: int, next_day_has_room: bool, p: pl.PlanParams
+    stops_today: list[Stop], completed: set[str], current_min: int, day: int, later: dict[int, list[Stop]], p: pl.PlanParams
 ) -> tuple[list[dict], list[str]]:
     """Re-plan the rest of a day starting at `current_min`. Returns (changes, notes). If the remaining plan overruns
-    the day or misses opening hours, unlocked low-relevance activities are moved to the next day (if it has room)
-    or removed, until the day is feasible. Locked activities are never touched."""
+    the day or misses opening hours, unlocked low-relevance activities are moved to the first later day where they fit
+    (`later`: day number -> stops) or removed, until the day is feasible. Locked activities are never touched."""
     remaining = [s for s in stops_today if s.id not in completed]
     if not remaining:
         return [], ["Nothing is left to do today."]
     q = pl.PlanParams(**{**p.__dict__, "day_start_min": max(current_min, p.day_start_min)})
     changes: list[dict] = []
     keep = list(remaining)
+    later = {d: list(ss) for d, ss in later.items()}  # filled up as activities are moved
     while True:
         sched = pl.schedule_day(day, [s.candidate for s in keep], q)
         if not sched.violations:
@@ -220,15 +221,25 @@ def plan_delay(
             ]
         v = victims[0]
         keep.remove(v)
-        if next_day_has_room:
+        target = next(
+            (
+                d
+                for d, stops in sorted(later.items())
+                if len(stops) < p.max_per_day
+                and not pl.schedule_day(d, [s.candidate for s in [*stops, v]], p).violations
+            ),
+            None,
+        )
+        if target is not None:
+            later[target].append(v)
             changes.append(
                 {
                     "action": "move",
                     "activity_id": v.id,
                     "name": v.name,
                     "from_day": day,
-                    "to_day": day + 1,
-                    "reason": "running late: it no longer fits today, moved to the next day",
+                    "to_day": target,
+                    "reason": f"running late: it no longer fits today, moved to day {target}",
                 }
             )
         else:
@@ -238,7 +249,7 @@ def plan_delay(
                     "activity_id": v.id,
                     "name": v.name,
                     "day": day,
-                    "reason": "running late: it no longer fits today and the next day has no room",
+                    "reason": "running late: it no longer fits today and no later day has room",
                 }
             )
     return changes, []

@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # Payments: only the labelled development simulator exists. Real sandbox/production providers need credentials
     # and an adapter (see docs); nothing here ever charges real money.
     payment_provider: Literal["development"] = "development"
+    # In production the simulator would confirm bookings for free, so it is refused unless explicitly allowed (demos).
+    allow_simulated_payments: bool = False
     booking_hold_minutes: int = 15
     booking_timezone: str = "Asia/Kolkata"      # time zone of hotel calendar dates
 

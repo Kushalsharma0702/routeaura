@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ApiError } from '@/lib/api/client';
-import type { Proposal } from '@/lib/api/context';
+import type { AdaptResult, Proposal } from '@/lib/api/context';
 import type { Itinerary } from '@/lib/api/itineraries';
 import { rupeesToMinor } from '@/lib/forms';
 import { useAdapt, useApproveProposal, useContextStatus, useProposals, useRefreshContext, useReport, useRejectProposal } from '@/hooks/useRouting';
@@ -54,11 +54,16 @@ export default function ContextPanel({ it }: { it: Itinerary }) {
   const [delayTime, setDelayTime] = useState('14:00');
   const [spent, setSpent] = useState('');
   const [lastNotes, setLastNotes] = useState<string[]>([]);
+  const [unresolved, setUnresolved] = useState<AdaptResult['unresolved']>([]);
   const s = status.data;
 
   const submit = (r: Parameters<typeof report.mutate>[0], ok: string) => report.mutate(r, { onSuccess: () => toast.success(ok), onError: e => toast.error(errMsg(e)) });
   const check = () => adapt.mutate(undefined, {
-    onSuccess: res => { setLastNotes(res.notes); toast.success(res.proposals.length ? `${res.proposals.length} suggestion(s) ready for your review` : 'No changes suggested'); },
+    onSuccess: res => { setLastNotes(res.notes); setUnresolved(res.unresolved);
+      if (res.proposals.length) toast.success(`${res.proposals.length} suggestion(s) ready for your review`);
+      else if (res.unresolved.length) toast.warning('A problem was found, but no automatic fix is available');
+      else toast.success('No changes suggested');
+    },
     onError: e => toast.error(errMsg(e)),
   });
 
@@ -118,7 +123,12 @@ export default function ContextPanel({ it }: { it: Itinerary }) {
       </div>
 
       {lastNotes.length > 0 && <ul className="text-xs text-muted-foreground space-y-1" aria-label="Notes from the last check">{lastNotes.map(n => <li key={n}>• {n}</li>)}</ul>}
-      {proposals.data && proposals.data.length === 0 && <p className="text-sm text-muted-foreground">No suggestions yet.</p>}
+      {unresolved.length > 0 && (
+        <ul role="alert" aria-label="Problems without a suggestion" className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm space-y-1">
+          {unresolved.map(u => <li key={`${u.type}-${u.activity_id}`}>Day {u.day}: {u.evidence}. No change could be suggested ({u.reason}). You can edit that day yourself.</li>)}
+        </ul>
+      )}
+      {proposals.data && proposals.data.length === 0 && unresolved.length === 0 && <p className="text-sm text-muted-foreground">No suggestions yet.</p>}
       <ul className="space-y-3" aria-label="Suggestions">{proposals.data?.map(p => <ProposalCard key={p.id} p={p} itineraryId={it.id} onDone={() => status.refetch()} />)}</ul>
     </section>
   );

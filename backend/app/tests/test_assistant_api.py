@@ -312,7 +312,8 @@ def test_assistant_cannot_cancel_or_pay_bookings(client, tok, db):
         headers={**auth(tok), "Idempotency-Key": "k"},
     ).json()
     for text in ("cancel my booking", "pay for my booking", "refund my booking"):
-        say(client, tok, text)
+        reply = say(client, tok, text)["reply"]
+        assert "My Bookings page" in reply and b["reference"] in reply
     assert (
         client.get(f"{API}/bookings/{b['id']}", headers=auth(tok)).json()["status"] == "pending_payment"
     )  # financial actions stay in the booking UI
