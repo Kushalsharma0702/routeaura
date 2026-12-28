@@ -66,9 +66,9 @@ export default function RecommendationCard({ item, index = 0, compact = false, o
       <Link to={href} onClick={() => { void act('click').catch(() => undefined); }} className="relative block h-40 bg-muted" aria-label={`Open ${place.name}`}>
         {image ? <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
           : <div className="w-full h-full bg-primary flex items-center justify-center"><MapPin className="w-9 h-9 text-primary-foreground/70" /></div>}
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
         <span className="absolute top-3 left-3 text-xs font-semibold bg-background/90 text-foreground rounded-full px-2.5 py-1">#{item.rank}</span>
-        <div className="absolute bottom-3 left-4 right-4 text-primary-foreground">
+        <div className="absolute bottom-3 left-4 right-4 text-white">
           <h3 className="font-display font-semibold text-lg leading-tight">{place.name}</h3>
           <p className="text-xs opacity-80">
             {isDest ? [item.destination!.region, item.destination!.country].filter(Boolean).join(', ') : item.attraction!.category.name}

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
+import ThemeToggle from '@/components/ThemeToggle';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -79,11 +80,12 @@ export default function Login() {
       </div>
 
       {/* Right Panel */}
-      <div className="flex-1 flex items-center justify-center p-6 bg-background">
+      <div className="relative flex-1 flex items-center justify-center p-6 bg-background">
+        <div className="absolute top-3 right-3"><ThemeToggle /></div>
         <div className="w-full max-w-md">
           <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
             <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center">
-              <Compass className="w-5 h-5 text-primary-foreground" />
+              <Compass className="w-5 h-5 text-accent-foreground" />
             </div>
             <span className="text-2xl font-display font-semibold text-foreground">RouteAura</span>
           </div>

@@ -12,8 +12,8 @@ export default function DestinationCard({ dest, index = 0 }: { dest: Destination
           {dest.images[0]
             ? <img src={dest.images[0]} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             : <div className="w-full h-full bg-primary flex items-center justify-center"><MapPin className="w-10 h-10 text-primary-foreground/70" /></div>}
-          <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
-          <div className="absolute bottom-4 left-4 right-4 text-primary-foreground">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+          <div className="absolute bottom-4 left-4 right-4 text-white">
             <h3 className="font-display font-semibold text-lg flex items-center gap-1.5"><MapPin className="w-4 h-4" />{dest.name}</h3>
             <p className="text-xs opacity-80">{[dest.region, dest.country].filter(Boolean).join(', ')}</p>
           </div>

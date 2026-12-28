@@ -24,6 +24,7 @@ import {
 import { motion } from 'framer-motion';
 import MobileBottomNav from './MobileBottomNav';
 import NotificationBell from './NotificationBell';
+import ThemeToggle from '@/components/ThemeToggle';
 
 interface NavItem {
   label: string;
@@ -133,6 +134,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
+              <ThemeToggle />
               {user?.role !== 'admin' && <NotificationBell />}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

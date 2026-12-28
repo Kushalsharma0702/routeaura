@@ -64,11 +64,11 @@ export default function ManageDestinations() {
               {dest.images[0]
                 ? <img src={dest.images[0]} alt="" loading="lazy" className="w-full h-full object-cover" />
                 : <div className="w-full h-full bg-primary" />}
-              <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
               <span className={`absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full font-medium ${dest.is_published ? 'bg-primary text-primary-foreground' : 'bg-background/90 text-foreground'}`}>
                 {dest.is_published ? 'Published' : 'Draft'}
               </span>
-              <div className="absolute bottom-4 left-4 text-primary-foreground">
+              <div className="absolute bottom-4 left-4 text-white">
                 <h3 className="font-display font-semibold text-lg flex items-center gap-1.5"><MapPin className="w-4 h-4" />{dest.name}</h3>
                 <p className="text-xs opacity-80">{[dest.region, dest.country].filter(Boolean).join(', ')}</p>
               </div>

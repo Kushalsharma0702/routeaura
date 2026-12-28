@@ -65,10 +65,10 @@ export default function ImageGallery({ images, title }: ImageGalleryProps) {
         {fullscreen && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-foreground/90 flex items-center justify-center p-8"
+            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-8"
             onClick={() => setFullscreen(false)}
           >
-            <button className="absolute top-4 right-4 text-primary-foreground" onClick={() => setFullscreen(false)}>
+            <button aria-label="Close full screen photo" className="absolute top-4 right-4 p-2 text-white" onClick={() => setFullscreen(false)}>
               <X className="w-6 h-6" />
             </button>
             <img src={images[current]} alt="" className="max-w-full max-h-full object-contain rounded-lg" />
