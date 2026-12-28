@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookmarkX, Sparkles } from 'lucide-react';
+import { BookmarkX } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -12,7 +12,7 @@ import PreferenceControls from '@/components/recommendations/PreferenceControls'
 import RecommendationList from '@/components/recommendations/RecommendationList';
 import { ApiError } from '@/lib/api/client';
 import type { RecommendationRequest } from '@/lib/api/recommendations';
-import { formatMinor } from '@/lib/format';
+import { formatMinor, formatDateTime } from '@/lib/format';
 import { useCategories } from '@/hooks/useCatalog';
 import { useInteraction, useRunHistory, useSavedItems } from '@/hooks/useRecommendations';
 import { usePreferences } from '@/hooks/useUsers';
@@ -62,7 +62,7 @@ function HistoryTab() {
           <li key={r.run_id} className="bg-card rounded-xl border border-border/50 shadow-card p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium capitalize">{r.kind} recommendations</span>
-              <time className="text-xs text-muted-foreground" dateTime={r.created_at}>{new Date(r.created_at).toLocaleString()}</time>
+              <time className="text-xs text-muted-foreground" dateTime={r.created_at}>{formatDateTime(r.created_at)}</time>
             </div>
             <p className="text-xs text-muted-foreground mt-1">{r.strategy.replace('_', ' ')} · {r.returned_count} shown of {r.total_candidates} · model {r.model_version}</p>
             {r.top_items.length > 0 && <p className="mt-2">Top: {r.top_items.join(', ')}</p>}
@@ -87,12 +87,15 @@ export default function Recommendations() {
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground flex items-center gap-2"><Sparkles className="w-6 h-6 text-primary" />Recommended for you</h1>
+        <h1 className="text-2xl font-display font-semibold text-foreground flex items-center gap-2">Recommended for you</h1>
         <p className="text-sm text-muted-foreground mt-1">Places ranked against your preferences, with the reasons shown for each one.</p>
       </div>
 
       {prefs.isError && <ErrorState message="We couldn't load your saved preferences. You can still set them below." onRetry={() => prefs.refetch()} />}
-      <PreferenceControls saved={prefs.data} onApply={setRequest} />
+      <details className="group">
+        <summary className="cursor-pointer text-sm font-medium text-primary py-2">Adjust preferences</summary>
+        <div className="mt-2"><PreferenceControls saved={prefs.data} onApply={setRequest} /></div>
+      </details>
 
       <Tabs defaultValue="destinations">
         <TabsList className="flex flex-wrap h-auto">

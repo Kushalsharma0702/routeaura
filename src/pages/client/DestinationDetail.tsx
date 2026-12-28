@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Bookmark, BookmarkCheck, Calendar, Clock, MapPin, Sparkles, Sun, ThumbsUp, Wallet } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookmarkCheck, Clock, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -49,7 +49,7 @@ export default function DestinationDetail() {
       <BackLink />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-display font-bold text-foreground flex items-center gap-2"><MapPin className="w-6 h-6 text-primary" />{d.name}</h1>
+          <h1 className="text-3xl font-display font-semibold text-foreground flex items-center gap-2">{d.name}</h1>
           <p className="text-muted-foreground">{[d.region, d.country].filter(Boolean).join(', ')}</p>
         </div>
         <div className="flex gap-2">
@@ -67,12 +67,12 @@ export default function DestinationDetail() {
       {d.images.length > 0 && <ImageGallery images={d.images} title={d.name} />}
       <p className="text-foreground/90 leading-relaxed">{d.description}</p>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Fact icon={Calendar} label="Best time" value={seasonLabel(d.best_season_start_month, d.best_season_end_month)} />
-        <Fact icon={Clock} label="Suggested stay" value={d.recommended_duration_days ? `${d.recommended_duration_days} days` : 'Flexible'} />
-        <Fact icon={Wallet} label="Typical daily cost" value={formatMinor(d.estimated_cost_per_day_minor, d.currency)} note="estimate" />
-        <Fact icon={Sun} label="Climate" value={d.climate ?? 'Not set'} capitalize />
-      </div>
+      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 rounded-xl border border-border/50 bg-card p-4">
+        <Fact label="Best time" value={seasonLabel(d.best_season_start_month, d.best_season_end_month)} />
+        <Fact label="Suggested stay" value={d.recommended_duration_days ? `${d.recommended_duration_days} days` : 'Flexible'} />
+        <Fact label="Typical daily cost" value={formatMinor(d.estimated_cost_per_day_minor, d.currency)} note="estimate" />
+        <Fact label="Climate" value={d.climate ?? 'Not set'} capitalize />
+      </dl>
       {(d.climate_notes || d.accessibility_notes) && (
         <div className="text-sm text-muted-foreground space-y-1">
           {d.climate_notes && <p><strong className="text-foreground">Climate:</strong> {d.climate_notes}</p>}
@@ -88,7 +88,7 @@ export default function DestinationDetail() {
 
       <section aria-labelledby="attractions-h" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 id="attractions-h" className="text-xl font-display font-semibold flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" />Attractions ({d.attraction_count})</h2>
+          <h2 id="attractions-h" className="text-xl font-display font-semibold flex items-center gap-2">Attractions ({d.attraction_count})</h2>
           <div className="flex gap-3">
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="w-44" aria-label="Attraction category"><SelectValue /></SelectTrigger>
@@ -136,12 +136,11 @@ function BackLink() {
   return <Link to="/dashboard/destinations" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="w-4 h-4" />All destinations</Link>;
 }
 
-function Fact({ icon: Icon, label, value, note, capitalize }: { icon: React.ElementType; label: string; value: string; note?: string; capitalize?: boolean }) {
+function Fact({ label, value, note, capitalize }: { label: string; value: string; note?: string; capitalize?: boolean }) {
   return (
-    <div className="bg-card rounded-xl border border-border/50 shadow-card p-4">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="w-4 h-4 text-primary" />{label}</div>
-      <p className={`mt-1 font-semibold text-card-foreground ${capitalize ? 'capitalize' : ''}`}>{value}</p>
-      {note && <p className="text-[11px] text-muted-foreground">{note}</p>}
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={`font-medium text-card-foreground ${capitalize ? 'capitalize' : ''}`}>{value}{note && <span className="ml-1 text-xs font-normal text-muted-foreground">({note})</span>}</dd>
     </div>
   );
 }

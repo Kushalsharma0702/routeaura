@@ -19,9 +19,9 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  Compass, LayoutDashboard, BookOpen, Users, MapPin, Menu, X, LogOut, User, ChevronDown, CalendarDays, Bell, Sparkles, Wand2, Plane, Building2, Bot,
+  Compass, LayoutDashboard, BookOpen, Users, MapPin, Menu, X, LogOut, User, ChevronDown, CalendarDays, Bell, Star, Route, Plane, Building2, MessageCircle,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import MobileBottomNav from './MobileBottomNav';
 import NotificationBell from './NotificationBell';
 
@@ -43,13 +43,13 @@ const adminNav: NavItem[] = [
 // Navigation items for regular users
 const clientNav: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'For You', href: '/dashboard/recommendations', icon: Sparkles },
-  { label: 'Plan a Trip', href: '/dashboard/planner', icon: Wand2 },
+  { label: 'For You', href: '/dashboard/recommendations', icon: Star },
+  { label: 'Plan a Trip', href: '/dashboard/planner', icon: Route },
   { label: 'My Trips', href: '/dashboard/itineraries', icon: Plane },
   { label: 'Destinations', href: '/dashboard/destinations', icon: MapPin },
   { label: 'Hotels', href: '/dashboard/hotels', icon: Building2 },
   { label: 'My Bookings', href: '/dashboard/bookings', icon: CalendarDays },
-  { label: 'Assistant', href: '/dashboard/assistant', icon: Bot },
+  { label: 'Assistant', href: '/dashboard/assistant', icon: MessageCircle },
   { label: 'Notifications', href: '/dashboard/notifications', icon: Bell },
   { label: 'Profile', href: '/dashboard/profile', icon: User },
 ];
@@ -78,13 +78,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen flex bg-background">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 flex-col gradient-sidebar fixed inset-y-0 left-0 z-30">
+      <aside className="hidden lg:flex lg:w-64 flex-col bg-sidebar fixed inset-y-0 left-0 z-30">
         <div className="p-6">
           <Link to={user?.role === 'admin' ? '/admin' : '/dashboard'} className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl gradient-accent flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center">
               <Compass className="w-5 h-5 text-accent-foreground" />
             </div>
-            <span className="text-lg font-display font-bold text-sidebar-foreground">RouteAura</span>
+            <span className="text-lg font-display font-semibold text-sidebar-foreground">RouteAura</span>
           </Link>
         </div>
 
@@ -93,9 +93,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link
               key={item.href} to={item.href}
               className={cn(
-                'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+                'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors',
                 isActive(item.href)
-                  ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-md'
+                  ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                   : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent'
               )}
             >
@@ -107,7 +107,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <div className="p-4 border-t border-sidebar-border">
           <div className="flex items-center gap-3 px-2">
-            <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-sm font-semibold text-primary-foreground">
+            <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-sm font-semibold text-primary-foreground">
               {user?.name?.charAt(0)}
             </div>
             <div className="flex-1 min-w-0">
@@ -119,17 +119,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-20 glass border-b border-border/50">
+        <header className="sticky top-0 z-20 bg-card border-b border-border/50">
           <div className="flex items-center justify-between h-14 sm:h-16 px-4 lg:px-8">
             <div className="flex items-center gap-3">
               {/* Mobile logo */}
               <Link to={user?.role === 'admin' ? '/admin' : '/dashboard'} className="flex lg:hidden items-center gap-2">
-                <div className="w-8 h-8 rounded-lg gradient-accent flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
                   <Compass className="w-4 h-4 text-accent-foreground" />
                 </div>
-                <span className="text-base font-display font-bold text-foreground">RouteAura</span>
+                <span className="text-base font-display font-semibold text-foreground">RouteAura</span>
               </Link>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
@@ -137,7 +137,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="gap-2 px-2 sm:px-3">
-                    <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-sm font-semibold text-primary-foreground">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-sm font-semibold text-primary-foreground">
                       {user?.name?.charAt(0)}
                     </div>
                     <span className="hidden sm:inline text-sm font-medium">{user?.name}</span>
@@ -157,12 +157,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 lg:p-8">
+        <main className="flex-1 min-w-0 p-4 lg:p-8">
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
           >
             {children}
           </motion.div>

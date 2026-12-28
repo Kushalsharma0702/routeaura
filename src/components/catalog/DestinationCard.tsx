@@ -1,19 +1,17 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Calendar, Clock, MapPin, Wallet } from 'lucide-react';
 import type { Destination } from '@/lib/api/catalog';
 import { formatDistance, formatMinor, seasonLabel } from '@/lib/format';
 
 export default function DestinationCard({ dest, index = 0 }: { dest: Destination; index?: number }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04 }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}>
+    <div>
       <Link to={`/dashboard/destinations/${dest.slug}`} aria-label={`${dest.name}, ${dest.country}`}
         className="group block bg-card rounded-xl border border-border/50 shadow-card overflow-hidden hover:shadow-card-hover transition-shadow">
         <div className="relative h-48 overflow-hidden bg-muted">
           {dest.images[0]
             ? <img src={dest.images[0]} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            : <div className="w-full h-full gradient-primary flex items-center justify-center"><MapPin className="w-10 h-10 text-primary-foreground/70" /></div>}
+            : <div className="w-full h-full bg-primary flex items-center justify-center"><MapPin className="w-10 h-10 text-primary-foreground/70" /></div>}
           <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 text-primary-foreground">
             <h3 className="font-display font-semibold text-lg flex items-center gap-1.5"><MapPin className="w-4 h-4" />{dest.name}</h3>
@@ -37,6 +35,6 @@ export default function DestinationCard({ dest, index = 0 }: { dest: Destination
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }

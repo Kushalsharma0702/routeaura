@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, Mic, MicOff, Plus, Send, Square, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { Mic, MicOff, Plus, Send, Square, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,8 +15,8 @@ import { useCapabilities, useConversations, useDeleteConversation } from '@/hook
 import { useQueryClient } from '@tanstack/react-query';
 
 const T = {
-  en: { placeholder: 'Ask about places, trips, hotels or bookings…', send: 'Send', hint: 'Try “plan 3 days in Jaipur” or “show my bookings”' },
-  hi: { placeholder: 'जगहों, यात्राओं, होटल या बुकिंग के बारे में पूछें…', send: 'भेजें', hint: 'कहकर देखें “जयपुर के लिए 3 दिन का प्लान बनाओ” या “मेरी बुकिंग दिखाओ”' },
+  en: { placeholder: 'Ask about places, trips, hotels or bookings…', send: 'Send', hint: 'Try one of these', examples: ['Plan 3 days in Jaipur', 'Find hotels in Goa', 'Show my bookings'] },
+  hi: { placeholder: 'जगहों, यात्राओं, होटल या बुकिंग के बारे में पूछें…', send: 'भेजें', hint: 'इनमें से कोई आज़माएँ', examples: ['जयपुर के लिए 3 दिन का प्लान बनाओ', 'मेरी बुकिंग दिखाओ'] },
 };
 
 const cardLink = (c: Card): string | null =>
@@ -41,7 +41,7 @@ export default function Assistant() {
   const stopRef = useRef<(() => void) | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: 'smooth' }); }, [messages]);
+  useEffect(() => { if (messages.length) endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [messages]);
 
   const serverStt = !!caps.data?.server_speech_to_text && canRecordAudio();
   const micAvailable = serverStt || !!browserRecognition();
@@ -138,7 +138,7 @@ export default function Assistant() {
 
       <section className="space-y-4 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-display font-bold text-foreground flex items-center gap-2"><Bot className="w-6 h-6 text-primary" />Assistant</h1>
+          <h1 className="text-2xl font-display font-semibold text-foreground flex items-center gap-2">Assistant</h1>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <Label htmlFor="as-lang" className="text-sm">Language</Label>
@@ -153,10 +153,15 @@ export default function Assistant() {
         </div>
 
         <div className="bg-card rounded-xl border border-border/50 shadow-card p-4 h-[26rem] overflow-y-auto space-y-3" role="log" aria-live="polite" aria-label="Conversation">
-          {messages.length === 0 && <p className="text-sm text-muted-foreground">{t.hint}</p>}
+          {messages.length === 0 && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">{t.hint}</p>
+              <div className="flex flex-col items-start gap-2">{t.examples.map(x => <Button key={x} type="button" variant="outline" size="sm" className="h-auto min-h-9 whitespace-normal text-left" disabled={sending} onClick={() => void send(x)}>{x}</Button>)}</div>
+            </div>
+          )}
           {messages.map(m => (
             <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm whitespace-pre-line ${m.role === 'user' ? 'gradient-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm whitespace-pre-line ${m.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>
                 {m.content}
                 {m.input_mode === 'voice' && m.role === 'user' && <span className="block text-[10px] opacity-80 mt-1">🎤 voice</span>}
                 {m.cards.length > 0 && (
@@ -186,7 +191,7 @@ export default function Assistant() {
             aria-label={listening ? 'Stop listening' : micAvailable ? 'Speak your message' : 'Voice input is not available in this browser'} title={micAvailable ? undefined : 'Voice input is not available in this browser: type instead'}>
             {listening ? <Square className="w-4 h-4" /> : micAvailable ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
           </Button>
-          <Button type="submit" className="gradient-primary text-primary-foreground gap-2" disabled={!text.trim() || sending}><Send className="w-4 h-4" />{t.send}</Button>
+          <Button type="submit" className="gap-2" disabled={!text.trim() || sending}><Send className="w-4 h-4" />{t.send}</Button>
         </form>
         <p className="text-xs text-muted-foreground">
           Voice: {caps.data ? (caps.data.server_speech_to_text ? `server speech (${caps.data.speech_provider})` : 'browser speech recognition where supported') : 'checking…'}. Text chat always works. The assistant can read and plan, but cancelling or paying for bookings is done on the My Bookings page.

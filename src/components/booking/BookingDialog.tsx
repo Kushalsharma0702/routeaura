@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
 import type { Booking, Hotel, RoomAvailability } from '@/lib/api/bookings';
-import { formatMinor } from '@/lib/format';
+import { formatMinor, formatDate } from '@/lib/format';
 import { useCreateBooking } from '@/hooks/useBookings';
 
 /** Step 1 of booking: reserve (hold) the rooms. One idempotency key per dialog session: double clicks and retries cannot create duplicates. */
@@ -39,7 +39,7 @@ export default function BookingDialog({ hotel, option, stay, onClose, onCreated 
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="font-display">Reserve {option.room_type.name}</DialogTitle>
-          <DialogDescription>{hotel.name} · {stay.check_in} to {stay.check_out} ({option.nights} night{option.nights === 1 ? '' : 's'}) · {stay.rooms} room{stay.rooms === 1 ? '' : 's'}, {stay.guests} guest{stay.guests === 1 ? '' : 's'}</DialogDescription>
+          <DialogDescription>{hotel.name} · {stay.check_in && formatDate(stay.check_in)} to {stay.check_out && formatDate(stay.check_out)} ({option.nights} night{option.nights === 1 ? '' : 's'}) · {stay.rooms} room{stay.rooms === 1 ? '' : 's'}, {stay.guests} guest{stay.guests === 1 ? '' : 's'}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div className="space-y-2"><Label htmlFor="bk-name">Guest name</Label><Input id="bk-name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></div>
@@ -49,7 +49,7 @@ export default function BookingDialog({ hotel, option, stay, onClose, onCreated 
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose} disabled={create.isPending}>Cancel</Button>
-            <Button type="submit" className="gradient-primary text-primary-foreground" disabled={create.isPending}>{create.isPending ? 'Reserving…' : 'Reserve rooms'}</Button>
+            <Button type="submit" disabled={create.isPending}>{create.isPending ? 'Reserving…' : 'Reserve rooms'}</Button>
           </div>
         </form>
       </DialogContent>

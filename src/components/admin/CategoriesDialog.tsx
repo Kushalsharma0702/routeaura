@@ -35,7 +35,7 @@ export default function CategoriesDialog({ open, onOpenChange }: { open: boolean
         </DialogHeader>
         <form onSubmit={add} className="flex gap-2">
           <Input aria-label="New category name" placeholder="New category" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={80} required />
-          <Button type="submit" disabled={save.isPending} className="gradient-primary text-primary-foreground">Add</Button>
+          <Button type="submit" disabled={save.isPending}>Add</Button>
         </form>
         {isLoading && <p className="text-sm text-muted-foreground" role="status">Loading…</p>}
         {isError && <p className="text-sm text-destructive" role="alert">Could not load categories.</p>}

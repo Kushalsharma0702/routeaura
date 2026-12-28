@@ -115,7 +115,7 @@ export default function AttractionFormDialog({ open, onOpenChange, destinationId
           </div>
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={save.isPending} className="gradient-primary text-primary-foreground">{save.isPending ? 'Saving…' : attraction ? 'Save Changes' : 'Create'}</Button>
+            <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : attraction ? 'Save Changes' : 'Create'}</Button>
           </div>
         </form>
       </DialogContent>

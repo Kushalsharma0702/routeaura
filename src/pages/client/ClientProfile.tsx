@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
+import { formatDate } from '@/lib/format';
 
 const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
 
@@ -40,7 +40,7 @@ function PersonalInfo() {
       <CardContent>
         <form onSubmit={handleSave} className="space-y-4">
           <div className="flex items-center gap-4 mb-6">
-            <div className="w-16 h-16 rounded-full gradient-primary flex items-center justify-center text-2xl font-bold text-primary-foreground">
+            <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-2xl font-semibold text-primary-foreground">
               {user?.name?.charAt(0)}
             </div>
             <div>
@@ -63,10 +63,10 @@ function PersonalInfo() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="p-since">Member Since</Label>
-              <Input id="p-since" value={user?.joinedDate ?? ''} disabled />
+              <Input id="p-since" value={user?.joinedDate ? formatDate(user.joinedDate) : ''} disabled />
             </div>
           </div>
-          <Button type="submit" disabled={saving} className="gradient-primary text-primary-foreground">
+          <Button type="submit" disabled={saving}>
             {saving ? 'Saving…' : 'Save Changes'}
           </Button>
         </form>
@@ -167,7 +167,7 @@ function PreferencesCard() {
             <Input id="pr-interests" value={interests} placeholder="history, food, adventure"
               onChange={e => setInterests(e.target.value)} />
           </div>
-          <Button type="submit" disabled={save.isPending} className="gradient-primary text-primary-foreground">
+          <Button type="submit" disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save Preferences'}
           </Button>
         </form>
@@ -178,13 +178,13 @@ function PreferencesCard() {
 
 export default function ClientProfile() {
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl space-y-6 pb-24 lg:pb-0">
+    <div className="max-w-2xl space-y-6 pb-24 lg:pb-0">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">Profile</h1>
+        <h1 className="text-2xl font-display font-semibold text-foreground">Profile</h1>
         <p className="text-sm text-muted-foreground mt-1">Manage your account and travel preferences</p>
       </div>
       <PersonalInfo />
       <PreferencesCard />
-    </motion.div>
+    </div>
   );
 }

@@ -79,7 +79,7 @@ export default function Planner() {
   return (
     <div className="space-y-6 pb-24 lg:pb-0 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground flex items-center gap-2"><Wand2 className="w-6 h-6 text-primary" />Plan a trip</h1>
+        <h1 className="text-2xl font-display font-semibold text-foreground flex items-center gap-2">Plan a trip</h1>
         <p className="text-sm text-muted-foreground mt-1">We pick and order attractions with the recommendation engine, then check time, budget and opening-hour constraints in code.</p>
       </div>
       {dests.isError && <ErrorState message="We couldn't load destinations." onRetry={() => dests.refetch()} />}
@@ -128,7 +128,7 @@ export default function Planner() {
             <p className="text-xs text-muted-foreground">Used only when an AI provider is configured; otherwise the form fields above are used and you will be told.</p>
           </div>
         </details>
-        <Button type="submit" disabled={generate.isPending} className="gradient-primary text-primary-foreground gap-2">
+        <Button type="submit" disabled={generate.isPending} className="gap-2">
           {generate.isPending ? <><Loader2 className="w-4 h-4 animate-spin" />Planning…</> : <><Wand2 className="w-4 h-4" />Create itinerary</>}
         </Button>
         {generate.isPending && (

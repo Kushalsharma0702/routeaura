@@ -113,7 +113,7 @@ export default function PreferenceControls({ saved, onApply }: { saved: Preferen
       </details>
 
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" className="gradient-primary text-primary-foreground">Get recommendations</Button>
+        <Button type="submit">Get recommendations</Button>
         <Button type="button" variant="outline" className="gap-2" onClick={reset}><RotateCcw className="w-4 h-4" />Use my saved preferences</Button>
         <Button type="button" variant="outline" className="gap-2" onClick={saveAsPreferences} disabled={!saved || savePrefs.isPending}><Save className="w-4 h-4" />Save as my preferences</Button>
       </div>

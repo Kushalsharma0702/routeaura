@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Bookmark, BookmarkCheck, Check, ChevronDown, EyeOff, HelpCircle, Info, MapPin, ThumbsDown, ThumbsUp } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -62,12 +61,11 @@ export default function RecommendationCard({ item, index = 0, compact = false, o
     });
 
   return (
-    <motion.article aria-label={`Recommendation ${item.rank}: ${place.name}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.04 }}
+    <article aria-label={`Recommendation ${item.rank}: ${place.name}`}
       className="bg-card rounded-xl border border-border/50 shadow-card overflow-hidden flex flex-col">
       <Link to={href} onClick={() => { void act('click').catch(() => undefined); }} className="relative block h-40 bg-muted" aria-label={`Open ${place.name}`}>
         {image ? <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
-          : <div className="w-full h-full gradient-primary flex items-center justify-center"><MapPin className="w-9 h-9 text-primary-foreground/70" /></div>}
+          : <div className="w-full h-full bg-primary flex items-center justify-center"><MapPin className="w-9 h-9 text-primary-foreground/70" /></div>}
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
         <span className="absolute top-3 left-3 text-xs font-semibold bg-background/90 text-foreground rounded-full px-2.5 py-1">#{item.rank}</span>
         <div className="absolute bottom-3 left-4 right-4 text-primary-foreground">
@@ -79,6 +77,7 @@ export default function RecommendationCard({ item, index = 0, compact = false, o
       </Link>
 
       <div className="p-4 space-y-3 flex-1">
+        {used.length > 0 && (
         <div>
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-card-foreground flex items-center gap-1.5">
@@ -90,9 +89,10 @@ export default function RecommendationCard({ item, index = 0, compact = false, o
             {used.length > 0 && <span className="text-xs text-muted-foreground">Based on {coverage}% of your criteria</span>}
           </div>
           <div role="meter" aria-label="Match score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-1.5 h-2 rounded-full bg-muted overflow-hidden">
-            <div className="h-full rounded-full gradient-primary" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
           </div>
         </div>
+        )}
 
         <ul className="space-y-1.5 text-sm">
           {item.reasons.slice(0, compact ? 2 : 3).map(r => (
@@ -171,6 +171,6 @@ export default function RecommendationCard({ item, index = 0, compact = false, o
           <EyeOff className="w-4 h-4" />Hide
         </Button>
       </div>
-    </motion.article>
+    </article>
   );
 }

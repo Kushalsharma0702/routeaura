@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowLeft, Clock, Pencil, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api/client';
 import type { Attraction } from '@/lib/api/catalog';
 import { formatDuration, formatMinor } from '@/lib/format';
 import { useAdminAttractions, useAdminDestination, useCategories, useDeleteAttraction } from '@/hooks/useCatalog';
+import RowMenu from '@/components/RowMenu';
 import { useDebounced } from '@/hooks/useDebounced';
 
 const PAGE_SIZE = 10;
@@ -41,10 +42,10 @@ export default function ManageAttractions() {
       <Back />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Attractions · {dest.data.name}</h1>
+          <h1 className="text-2xl font-display font-semibold text-foreground">Attractions · {dest.data.name}</h1>
           <p className="text-sm text-muted-foreground mt-1">{list.data ? `${list.data.total} attraction${list.data.total === 1 ? '' : 's'}` : 'Loading…'}</p>
         </div>
-        <Button className="gradient-primary text-primary-foreground gap-2" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="w-4 h-4" /> Add Attraction</Button>
+        <Button className="gap-2" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="w-4 h-4" /> Add Attraction</Button>
       </div>
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -73,7 +74,7 @@ export default function ManageAttractions() {
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" className="gap-1.5" onClick={() => { setEditing(a); setFormOpen(true); }}><Pencil className="w-3.5 h-3.5" />Edit</Button>
-              <Button size="icon" variant="outline" aria-label={`Delete ${a.name}`} onClick={() => setToDelete(a)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+              <RowMenu label={`More actions for ${a.name}`} actions={[{ label: 'Delete', destructive: true, onSelect: () => setToDelete(a) }]} />
             </div>
           </li>
         ))}

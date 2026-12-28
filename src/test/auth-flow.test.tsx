@@ -44,7 +44,7 @@ describe('Login / registration against the API', () => {
   it('shows client-side validation errors without calling the API', async () => {
     const user = userEvent.setup();
     setup(noSession);
-    await user.click(await screen.findByRole('button', { name: 'Sign In' }));
+    await user.click(await screen.findByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Enter a valid email address')).toBeInTheDocument();
     expect(screen.getByText('Password is required')).toBeInTheDocument();
   });
@@ -56,7 +56,7 @@ describe('Login / registration against the API', () => {
       : noSession(url));
     await user.type(await screen.findByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Password'), 'wrongpass1');
-    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
     expect(tokenStore.get()).toBeNull();
   });
@@ -66,7 +66,7 @@ describe('Login / registration against the API', () => {
     setup(url => url.endsWith('/auth/login') ? json(200, session('traveler')) : noSession(url));
     await user.type(await screen.findByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Password'), 'Passw0rd1');
-    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(tokenStore.get()).toBe('t'));
   });
 
@@ -81,7 +81,7 @@ describe('Login / registration against the API', () => {
     await user.type(screen.getByLabelText('Full name'), 'Asha Rao');
     await user.type(screen.getByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Password'), 'Passw0rd1');
-    await user.click(screen.getByRole('button', { name: 'Create Account' }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(calls.some(c => c.url.endsWith('/auth/register'))).toBe(true));
     const reg = calls.find(c => c.url.endsWith('/auth/register'))!;
     expect(JSON.parse(reg.body!)).toMatchObject({ email: 'a@b.co', full_name: 'Asha Rao', password: 'Passw0rd1' });
@@ -94,7 +94,7 @@ describe('Login / registration against the API', () => {
     await user.type(screen.getByLabelText('Full name'), 'Asha');
     await user.type(screen.getByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Password'), 'short');
-    await user.click(screen.getByRole('button', { name: 'Create Account' }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('At least 8 characters')).toBeInTheDocument();
   });
 });

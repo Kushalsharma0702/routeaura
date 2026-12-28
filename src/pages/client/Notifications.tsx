@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, CheckCheck } from 'lucide-react';
+import { CheckCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { EmptyState, ErrorState, Pager } from '@/components/QueryState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMarkAllRead, useMarkRead, useNotifications } from '@/hooks/useNotifications';
+import { formatDateTime } from '@/lib/format';
 
 const LINKS: Record<string, (d: Record<string, unknown>) => string | null> = {
   booking_confirmed: () => '/dashboard/bookings', booking_cancelled: () => '/dashboard/bookings', booking_refund_failed: () => '/dashboard/bookings',
@@ -26,7 +27,7 @@ export default function Notifications() {
   return (
     <div className="space-y-6 pb-24 lg:pb-0 max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-display font-bold text-foreground flex items-center gap-2"><BellRing className="w-6 h-6 text-primary" />Notifications</h1>
+        <div><h1 className="text-2xl font-display font-semibold text-foreground flex items-center gap-2">Notifications</h1>
           <p className="text-sm text-muted-foreground mt-1">Booking updates, trip reminders and itinerary alerts</p></div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2"><Switch id="n-unread" checked={unreadOnly} onCheckedChange={setUnreadOnly} /><Label htmlFor="n-unread" className="text-sm">Unread only</Label></div>
@@ -43,7 +44,7 @@ export default function Notifications() {
             <li key={n.id} className={`rounded-xl border p-4 space-y-1 ${n.read_at ? 'border-border/50 bg-card' : 'border-primary/30 bg-primary/5'}`}>
               <div className="flex items-start justify-between gap-3">
                 <p className={`text-sm ${n.read_at ? '' : 'font-semibold'}`}>{n.title}</p>
-                <time className="text-xs text-muted-foreground shrink-0" dateTime={n.created_at}>{new Date(n.created_at).toLocaleString()}</time>
+                <time className="text-xs text-muted-foreground shrink-0" dateTime={n.created_at}>{formatDateTime(n.created_at)}</time>
               </div>
               <p className="text-sm text-muted-foreground">{n.body}</p>
               <div className="flex gap-3 pt-1">

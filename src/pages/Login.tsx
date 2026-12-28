@@ -8,8 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Compass, Eye, EyeOff, AlertCircle, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Compass, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
@@ -69,83 +68,39 @@ export default function Login() {
   return (
     <div className="min-h-screen flex">
       {/* Left Panel */}
-      <div className="hidden lg:flex lg:w-1/2 gradient-hero relative overflow-hidden items-center justify-center p-12">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2000" 
-            alt="Paragliding over mountains" 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary/70 to-accent/80" />
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-end p-12 bg-sidebar">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2000" alt="Mountain ridges above a sea of cloud" className="absolute inset-0 w-full h-full object-cover" />
+        {/* darkens only the area behind the text */}
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="relative max-w-md text-white space-y-3">
+          <p className="text-3xl font-display font-semibold leading-snug">Day-by-day trip plans and hotel bookings across India</p>
+          <p className="text-base text-white/85">Every suggestion shows its reason, and estimates are marked as estimates</p>
         </div>
-        <div className="absolute inset-0 opacity-10">
-          {[...Array(5)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute rounded-full border border-primary-foreground/20"
-              style={{
-                width: `${180 + i * 140}px`, height: `${180 + i * 140}px`,
-                top: '50%', left: '50%',
-                transform: 'translate(-50%, -50%)',
-              }}
-              animate={{ rotate: i % 2 === 0 ? 360 : -360 }}
-              transition={{ duration: 25 + i * 8, repeat: Infinity, ease: 'linear' }}
-            />
-          ))}
-        </div>
-        <motion.div
-          initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9 }}
-          className="relative z-10 text-primary-foreground text-center"
-        >
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center">
-              <Compass className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <h1 className="text-4xl font-display font-bold tracking-tight">RouteAura</h1>
-          </div>
-          <p className="text-xl opacity-90 max-w-md leading-relaxed">
-            Your premium travel management platform. Discover routes, book experiences, and travel with elegance.
-          </p>
-          <div className="mt-12 grid grid-cols-3 gap-6 text-center">
-            {[{ n: '500+', l: 'Destinations' }, { n: '10K+', l: 'Travelers' }, { n: '98%', l: 'Satisfaction' }].map(s => (
-              <motion.div key={s.l} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                <div className="text-2xl font-bold font-display">{s.n}</div>
-                <div className="text-sm opacity-75">{s.l}</div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
       </div>
 
       {/* Right Panel */}
       <div className="flex-1 flex items-center justify-center p-6 bg-background">
-        <motion.div
-          initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="w-full max-w-md"
-        >
+        <div className="w-full max-w-md">
           <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center">
               <Compass className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="text-2xl font-display font-bold text-foreground">RouteAura</span>
+            <span className="text-2xl font-display font-semibold text-foreground">RouteAura</span>
           </div>
 
-          <Card className="shadow-glass border-border/50 glass-strong">
+          <Card className="shadow-card border-border/50 rounded-xl">
             <CardHeader className="space-y-1 pb-4">
-              <h2 className="text-2xl font-display font-bold text-foreground">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
-              <p className="text-muted-foreground text-sm">{mode === 'login' ? 'Sign in to your account to continue' : 'Start planning your next trip'}</p>
+              <h2 className="text-2xl font-display font-semibold text-foreground">{mode === 'login' ? 'Sign in' : 'Create your account'}</h2>
+              <p className="text-muted-foreground text-sm">{mode === 'login' ? 'Sign in to see your trips and bookings' : 'Plan trips and book stays'}</p>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 {error && (
-                  <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} role="alert"
+                  <div role="alert"
                     className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     {error}
-                  </motion.div>
+                  </div>
                 )}
                 {mode === 'register' && (
                   <div className="space-y-2">
@@ -157,7 +112,7 @@ export default function Login() {
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" autoComplete="email" placeholder="Enter your email" className="h-11"
+                  <Input id="email" type="email" autoComplete="email" className="h-11"
                     aria-invalid={!!errors.email} {...register('email')} />
                   {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
                 </div>
@@ -172,7 +127,7 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
-                    <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password"
+                    <Input id="password" type={showPassword ? 'text' : 'password'}
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                       className="pr-10 h-11" aria-invalid={!!errors.password} {...register('password')} />
                     <button type="button" onClick={() => setShowPassword(!showPassword)}
@@ -183,12 +138,10 @@ export default function Login() {
                   </div>
                   {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
                 </div>
-                <Button type="submit" className="w-full h-11 gradient-primary text-primary-foreground font-medium" disabled={isSubmitting}>
+                <Button type="submit" className="w-full h-11 font-medium" disabled={isSubmitting}>
                   {isSubmitting ? (
-                    <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1 }}>
-                      <Sparkles className="w-4 h-4" />
-                    </motion.div>
-                  ) : mode === 'login' ? 'Sign In' : 'Create Account'}
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : mode === 'login' ? 'Sign in' : 'Create account'}
                 </Button>
               </form>
 
@@ -215,7 +168,7 @@ export default function Login() {
               )}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

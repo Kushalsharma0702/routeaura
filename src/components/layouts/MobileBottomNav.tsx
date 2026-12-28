@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, BookOpen, Users, MapPin, Building2, CalendarDays, Sparkles, Plane, Bot } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { LayoutDashboard, BookOpen, Users, MapPin, Building2, CalendarDays, Star, Plane, MessageCircle, Route, Bell, User, Menu } from 'lucide-react';
 
 interface NavItem {
   label: string;
@@ -18,61 +19,58 @@ const adminNav: NavItem[] = [
   { label: 'Places', href: '/admin/destinations', icon: MapPin },
 ];
 
-// Six items fit on phones. Destinations, Notifications and Profile are reachable from the header and the desktop sidebar.
 const clientNav: NavItem[] = [
   { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'For You', href: '/dashboard/recommendations', icon: Sparkles },
+  { label: 'Plan', href: '/dashboard/planner', icon: Route },
   { label: 'Trips', href: '/dashboard/itineraries', icon: Plane },
-  { label: 'Hotels', href: '/dashboard/hotels', icon: Building2 },
   { label: 'Bookings', href: '/dashboard/bookings', icon: CalendarDays },
-  { label: 'Assistant', href: '/dashboard/assistant', icon: Bot },
 ];
+
+const moreNav: NavItem[] = [
+  { label: 'For You', href: '/dashboard/recommendations', icon: Star },
+  { label: 'Destinations', href: '/dashboard/destinations', icon: MapPin },
+  { label: 'Hotels', href: '/dashboard/hotels', icon: Building2 },
+  { label: 'Assistant', href: '/dashboard/assistant', icon: MessageCircle },
+  { label: 'Notifications', href: '/dashboard/notifications', icon: Bell },
+  { label: 'Profile', href: '/dashboard/profile', icon: User },
+];
+
+const itemClass = (active: boolean) => cn('flex flex-1 flex-col items-center justify-center gap-1 min-h-14 text-xs', active ? 'text-primary font-medium' : 'text-muted-foreground');
 
 export default function MobileBottomNav() {
   const { user } = useAuth();
-  const location = useLocation();
-  const navItems = user?.role === 'admin' ? adminNav : clientNav;
-
-  const isActive = (href: string) => {
-    if (href === '/admin' || href === '/dashboard') return location.pathname === href;
-    return location.pathname.startsWith(href);
-  };
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const admin = user?.role === 'admin';
+  const isActive = (href: string) => (href === '/admin' || href === '/dashboard' ? pathname === href : pathname.startsWith(href));
+  const inMore = !admin && moreNav.some(i => isActive(i.href));
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 lg:hidden">
-      <motion.nav
-        initial={{ y: 80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', damping: 20, stiffness: 180 }}
-        className="flex items-center gap-1 px-3 py-2 rounded-full bg-card/80 backdrop-blur-2xl border border-border/40 shadow-glass"
-      >
-        {navItems.map(item => {
-          const active = isActive(item.href);
-          return (
-            <Link
-              key={item.href}
-              to={item.href}
-              className={cn(
-                navItems.length > 5 ? 'px-2.5' : 'px-3.5',
-                'relative flex flex-col items-center gap-0.5 py-1.5 rounded-full transition-all duration-200',
-                active
-                  ? 'text-primary-foreground'
-                  : 'text-muted-foreground'
-              )}
-            >
-              {active && (
-                <motion.div
-                  layoutId="mobile-nav-pill"
-                  className="absolute inset-0 rounded-full gradient-primary shadow-md"
-                  transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                />
-              )}
-              <item.icon className="w-5 h-5 relative z-10" />
-              <span className="text-[10px] font-medium relative z-10 leading-none">{item.label}</span>
-            </Link>
-          );
-        })}
-      </motion.nav>
-    </div>
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {(admin ? adminNav : clientNav).map(item => (
+        <Link key={item.href} to={item.href} aria-current={isActive(item.href) ? 'page' : undefined} className={itemClass(isActive(item.href))}>
+          <item.icon className="w-5 h-5" />{item.label}
+        </Link>
+      ))}
+      {!admin && (
+        <>
+          <button type="button" className={itemClass(inMore)} onClick={() => setOpen(true)} aria-haspopup="dialog"><Menu className="w-5 h-5" />More</button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent side="bottom" className="rounded-t-2xl px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <SheetHeader className="text-left"><SheetTitle>More</SheetTitle><SheetDescription className="sr-only">Other pages</SheetDescription></SheetHeader>
+              <ul className="mt-2">
+                {moreNav.map(item => (
+                  <li key={item.href}>
+                    <Link to={item.href} onClick={() => setOpen(false)} className={cn('flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm', isActive(item.href) ? 'bg-muted font-medium' : '')}>
+                      <item.icon className="w-5 h-5 text-muted-foreground" />{item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
+    </nav>
   );
 }

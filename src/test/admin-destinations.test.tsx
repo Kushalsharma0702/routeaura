@@ -106,7 +106,8 @@ describe('Admin destinations', () => {
     const calls = mockApi({ 'GET /admin/destinations': () => page([makeDest()]), 'GET /categories': CATS, 'DELETE /admin/destinations/d1': () => new Response(null, { status: 204 }) });
     view();
     await screen.findByText('Jaipur');
-    await user.click(screen.getByRole('button', { name: 'Delete Jaipur' }));
+    await user.click(screen.getByRole('button', { name: 'More actions for Jaipur' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     expect(calls.some(c => c.method === 'DELETE')).toBe(false); // not yet
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Destination deleted'));

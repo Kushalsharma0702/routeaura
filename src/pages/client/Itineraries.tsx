@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, GridSkeleton, Pager } from '@/components/QueryS
 import { ApiError } from '@/lib/api/client';
 import type { ItinerarySummary } from '@/lib/api/itineraries';
 import { useDeleteItinerary, useItineraries } from '@/hooks/useItineraries';
+import { formatDate } from '@/lib/format';
 
 export default function Itineraries() {
   const [page, setPage] = useState(1);
@@ -18,10 +19,10 @@ export default function Itineraries() {
     <div className="space-y-6 pb-24 lg:pb-0">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">My trips</h1>
+          <h1 className="text-2xl font-display font-semibold text-foreground">My trips</h1>
           <p className="text-sm text-muted-foreground mt-1">{data ? `${data.total} itinerar${data.total === 1 ? 'y' : 'ies'}` : 'Loading…'}</p>
         </div>
-        <Button asChild className="gradient-primary text-primary-foreground gap-2"><Link to="/dashboard/planner"><Plus className="w-4 h-4" />Plan a trip</Link></Button>
+        <Button asChild className="gap-2"><Link to="/dashboard/planner"><Plus className="w-4 h-4" />Plan a trip</Link></Button>
       </div>
       {isLoading && <GridSkeleton count={3} height="h-40" />}
       {isError && <ErrorState message="We couldn't load your trips." onRetry={() => refetch()} />}
@@ -35,7 +36,7 @@ export default function Itineraries() {
             </div>
             <p className="text-sm text-muted-foreground">{it.destination_name}</p>
             <div className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5" />{it.days} days{it.start_date ? ` · ${it.start_date}` : ''}</span>
+              <span className="flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5" />{it.days} days{it.start_date ? ` · ${formatDate(it.start_date)}` : ''}</span>
               <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{it.traveler_count}</span>
               <span>{it.activity_count} activities</span>
               <span>{it.generation_source === 'llm' ? 'AI-assisted' : 'App planner'}</span>

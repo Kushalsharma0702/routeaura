@@ -65,7 +65,7 @@ export default function HotelFormDialog({ open, onOpenChange, hotel, destination
           <div className="space-y-2"><Label htmlFor="h-img">Image URLs (one per line)</Label><Textarea id="h-img" rows={2} {...register('images')} />{err(errors.images?.message)}</div>
           <div className="flex items-center gap-3"><Switch id="h-pub" checked={v.isPublished} onCheckedChange={x => setValue('isPublished', x)} /><Label htmlFor="h-pub">Published (bookable by travelers)</Label></div>
           <div className="flex justify-end gap-3"><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={save.isPending} className="gradient-primary text-primary-foreground">{save.isPending ? 'Saving…' : hotel ? 'Save changes' : 'Create'}</Button></div>
+            <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : hotel ? 'Save changes' : 'Create'}</Button></div>
         </form>
       </DialogContent>
     </Dialog>

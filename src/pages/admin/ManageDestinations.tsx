@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, ListChecks, MapPin, Pencil, Plus, Search, Tags, Trash2 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Calendar, ListChecks, MapPin, Pencil, Plus, Search, Tags } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +12,7 @@ import { ApiError } from '@/lib/api/client';
 import type { Destination } from '@/lib/api/catalog';
 import { seasonLabel } from '@/lib/format';
 import { useAdminDestinations, useCategories, useDeleteDestination } from '@/hooks/useCatalog';
+import RowMenu from '@/components/RowMenu';
 import { useDebounced } from '@/hooks/useDebounced';
 
 const PAGE_SIZE = 9;
@@ -37,12 +37,12 @@ export default function ManageDestinations() {
     <div className="space-y-6 pb-24 lg:pb-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Destinations</h1>
+          <h1 className="text-2xl font-display font-semibold text-foreground">Destinations</h1>
           <p className="text-sm text-muted-foreground mt-1">{data ? `${data.total} travel destination${data.total === 1 ? '' : 's'}` : 'Loading…'}</p>
         </div>
         <div className="flex gap-3">
           <Button variant="outline" className="gap-2" onClick={() => setCatsOpen(true)}><Tags className="w-4 h-4" /> Categories</Button>
-          <Button className="gradient-primary text-primary-foreground gap-2" onClick={() => openForm(null)}><Plus className="w-4 h-4" /> Add Destination</Button>
+          <Button className="gap-2" onClick={() => openForm(null)}><Plus className="w-4 h-4" /> Add Destination</Button>
         </div>
       </div>
 
@@ -58,15 +58,14 @@ export default function ManageDestinations() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {data?.items.map((dest, i) => (
-          <motion.div key={dest.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-            className="bg-card rounded-xl border border-border/50 shadow-card overflow-hidden flex flex-col">
+        {data?.items.map(dest => (
+          <div key={dest.id} className="bg-card rounded-xl border border-border/50 shadow-card overflow-hidden flex flex-col">
             <div className="relative h-44 overflow-hidden bg-muted">
               {dest.images[0]
                 ? <img src={dest.images[0]} alt="" loading="lazy" className="w-full h-full object-cover" />
-                : <div className="w-full h-full gradient-primary" />}
+                : <div className="w-full h-full bg-primary" />}
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
-              <span className={`absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full font-medium ${dest.is_published ? 'bg-success/90 text-white' : 'bg-background/90 text-foreground'}`}>
+              <span className={`absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full font-medium ${dest.is_published ? 'bg-primary text-primary-foreground' : 'bg-background/90 text-foreground'}`}>
                 {dest.is_published ? 'Published' : 'Draft'}
               </span>
               <div className="absolute bottom-4 left-4 text-primary-foreground">
@@ -88,9 +87,9 @@ export default function ManageDestinations() {
               <Button size="sm" variant="outline" className="gap-1.5 flex-1" asChild>
                 <Link to={`/admin/destinations/${dest.id}/attractions`}><ListChecks className="w-3.5 h-3.5" />Attractions</Link>
               </Button>
-              <Button size="icon" variant="outline" aria-label={`Delete ${dest.name}`} onClick={() => setToDelete(dest)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+              <RowMenu label={`More actions for ${dest.name}`} actions={[{ label: 'Delete', destructive: true, onSelect: () => setToDelete(dest) }]} />
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
       {data && <Pager page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />}

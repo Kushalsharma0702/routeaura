@@ -32,7 +32,7 @@ function ProposalCard({ p, itineraryId, onDone }: { p: Proposal; itineraryId: st
       {issues.length > 0 && <ul className="text-xs text-destructive">{issues.map(v => <li key={v.message}>• {v.message}</li>)}</ul>}
       {pending && (
         <div className="flex gap-2 pt-1">
-          <Button size="sm" className="gradient-primary text-primary-foreground" disabled={approve.isPending}
+          <Button size="sm" disabled={approve.isPending}
             onClick={() => approve.mutate(p.id, { onSuccess: () => { toast.success('Change applied'); onDone(); }, onError: e => toast.error(errMsg(e)) })}>Approve change</Button>
           <Button size="sm" variant="outline" disabled={reject.isPending}
             onClick={() => reject.mutate(p.id, { onSuccess: () => toast.success('Suggestion dismissed'), onError: e => toast.error(errMsg(e)) })}>Reject</Button>
@@ -83,7 +83,7 @@ export default function ContextPanel({ it }: { it: Itinerary }) {
             <div className="flex flex-wrap gap-3">
               <Button variant="outline" disabled={!s.weather_configured || s.needs_dates || refresh.isPending}
                 onClick={() => refresh.mutate(undefined, { onSuccess: () => toast.success('Weather refreshed'), onError: e => toast.error(errMsg(e)) })}>Refresh weather</Button>
-              <Button className="gradient-primary text-primary-foreground" disabled={adapt.isPending} onClick={check}>{adapt.isPending ? 'Checking…' : 'Check conditions'}</Button>
+              <Button disabled={adapt.isPending} onClick={check}>{adapt.isPending ? 'Checking…' : 'Check conditions'}</Button>
             </div>
             {!s.weather_configured && <p className="text-xs text-muted-foreground">Weather checks are unavailable until a provider is configured. You can still report problems below.</p>}
           </>

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ApiError } from '@/lib/api/client';
 import type { Booking } from '@/lib/api/bookings';
-import { formatMinor } from '@/lib/format';
+import { formatMinor, formatDate } from '@/lib/format';
 import { usePay } from '@/hooks/useBookings';
 
 const METHODS = [
@@ -43,7 +43,7 @@ export default function PaymentDialog({ booking, open, onOpenChange, onPaid }: {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2"><CreditCard className="w-5 h-5" />Pay {formatMinor(booking.total_minor, booking.currency)}</DialogTitle>
-          <DialogDescription>{booking.hotel_name} · {booking.check_in} to {booking.check_out} · reference {booking.reference}</DialogDescription>
+          <DialogDescription>{booking.hotel_name} · {formatDate(booking.check_in)} to {formatDate(booking.check_out)} · reference {booking.reference}</DialogDescription>
         </DialogHeader>
         <div role="note" className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs flex gap-2"><TriangleAlert className="w-4 h-4 shrink-0 text-warning mt-0.5" />
           <span><strong>Development payment simulator.</strong> No real payment is processed and no money moves. Do not enter card details anywhere in this app.</span></div>
@@ -57,7 +57,7 @@ export default function PaymentDialog({ booking, open, onOpenChange, onPaid }: {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pay.isPending}>Pay later</Button>
-          <Button className="gradient-primary text-primary-foreground" onClick={submit} disabled={pay.isPending}>{pay.isPending ? 'Processing…' : `Pay ${formatMinor(booking.total_minor, booking.currency)}`}</Button>
+          <Button onClick={submit} disabled={pay.isPending}>{pay.isPending ? 'Processing…' : `Pay ${formatMinor(booking.total_minor, booking.currency)}`}</Button>
         </div>
       </DialogContent>
     </Dialog>

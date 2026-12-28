@@ -10,11 +10,10 @@ import PaymentDialog from '@/components/booking/PaymentDialog';
 import { EmptyState, ErrorState, GridSkeleton, Pager } from '@/components/QueryState';
 import { ApiError } from '@/lib/api/client';
 import type { Booking } from '@/lib/api/bookings';
-import { formatMinor } from '@/lib/format';
+import { formatDate, formatDateTime, formatMinor } from '@/lib/format';
 import { useCancelBooking, useMyBookings } from '@/hooks/useBookings';
 
 const ALL = 'all';
-const time = (iso: string) => new Date(iso).toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
 
 function BookingCard({ b, onPay, onCancel }: { b: Booking; onPay: () => void; onCancel: () => void }) {
   const open = b.status === 'pending_payment' || b.status === 'confirmed';
@@ -27,20 +26,19 @@ function BookingCard({ b, onPay, onCancel }: { b: Booking; onPay: () => void; on
         <BookingBadge status={b.status} />
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1.5"><CalendarDays className="w-4 h-4" />{b.check_in} → {b.check_out} ({b.nights} night{b.nights === 1 ? '' : 's'})</span>
+        <span className="flex items-center gap-1.5"><CalendarDays className="w-4 h-4" />{formatDate(b.check_in)} to {formatDate(b.check_out)} ({b.nights} night{b.nights === 1 ? '' : 's'})</span>
         <span className="flex items-center gap-1.5"><Users className="w-4 h-4" />{b.guests} guest{b.guests === 1 ? '' : 's'}, {b.rooms} room{b.rooms === 1 ? '' : 's'}</span>
         <span className="font-semibold text-foreground">{formatMinor(b.total_minor, b.currency)}</span>
       </div>
-      {b.status === 'pending_payment' && b.hold_expires_at && <p className="text-xs text-warning">Rooms are held until {time(b.hold_expires_at)}. Pay before then to confirm.</p>}
+      {b.status === 'pending_payment' && b.hold_expires_at && <p className="text-xs text-warning">Rooms are held until {formatDateTime(b.hold_expires_at)}. Pay before then to confirm.</p>}
       {b.status === 'cancelled' && <p className="text-xs text-muted-foreground">Cancelled{b.cancelled_by ? ` by ${b.cancelled_by}` : ''}. {b.refund_amount_minor != null && (b.refund_amount_minor > 0 ? `Refund: ${formatMinor(b.refund_amount_minor, b.currency)} (${b.payment_status.replace('_', ' ')}).` : 'No refund was due.')}</p>}
       {b.status === 'expired' && <p className="text-xs text-muted-foreground">The hold expired and the rooms were released.</p>}
-      {b.payments.length > 0 && (
-        <ul className="text-xs text-muted-foreground space-y-0.5" aria-label="Payments">{b.payments.map(p => <li key={p.id}>{p.kind === 'charge' ? 'Payment' : 'Refund'} {formatMinor(p.amount_minor, p.currency)} · {p.status}{p.failure_reason ? ` (${p.failure_reason})` : ''}{p.simulated ? ' · simulated' : ''}</li>)}</ul>
+      {(b.payment_status !== 'unpaid' && b.status !== 'cancelled') && (
+        <p className="text-xs text-muted-foreground first-letter:uppercase">{b.payment_status.replace('_', ' ')}{b.payments.some(p => p.simulated) ? ' (simulated, no real money)' : ''}</p>
       )}
-      {b.payment_note && <p className="text-[11px] text-muted-foreground">{b.payment_note}</p>}
       {open && (
         <div className="flex flex-wrap gap-2 pt-1">
-          {b.status === 'pending_payment' && <Button size="sm" className="gradient-primary text-primary-foreground" onClick={onPay}>Pay now</Button>}
+          {b.status === 'pending_payment' && <Button size="sm" onClick={onPay}>Pay now</Button>}
           <Button size="sm" variant="outline" onClick={onCancel}>Cancel booking</Button>
         </div>
       )}
@@ -63,11 +61,11 @@ export default function MyBookings() {
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-display font-bold text-foreground">My Bookings</h1><p className="text-sm text-muted-foreground mt-1">{data ? `${data.total} booking${data.total === 1 ? '' : 's'}` : 'Loading…'}</p></div>
+        <div><h1 className="text-2xl font-display font-semibold text-foreground">My Bookings</h1><p className="text-sm text-muted-foreground mt-1">{data ? `${data.total} booking${data.total === 1 ? '' : 's'}` : 'Loading…'}</p></div>
         <div className="flex items-center gap-3">
           <Select value={status} onValueChange={setStatus}><SelectTrigger className="w-48" aria-label="Filter by status"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value={ALL}>All bookings</SelectItem><SelectItem value="confirmed">Confirmed</SelectItem><SelectItem value="pending_payment">Awaiting payment</SelectItem><SelectItem value="cancelled">Cancelled</SelectItem><SelectItem value="expired">Expired</SelectItem></SelectContent></Select>
-          <Button asChild className="gradient-primary text-primary-foreground"><Link to="/dashboard/hotels">Find a hotel</Link></Button>
+          <Button asChild><Link to="/dashboard/hotels">Find a hotel</Link></Button>
         </div>
       </div>
       {isLoading && <GridSkeleton count={3} height="h-48" />}

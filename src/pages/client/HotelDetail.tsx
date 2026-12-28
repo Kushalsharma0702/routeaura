@@ -48,7 +48,7 @@ export default function HotelDetail() {
     <div className="space-y-6 pb-24 lg:pb-0">
       <Back />
       <div>
-        <h1 className="text-3xl font-display font-bold text-foreground">{h.name}</h1>
+        <h1 className="text-3xl font-display font-semibold text-foreground">{h.name}</h1>
         <p className="text-muted-foreground flex items-center gap-2">{h.destination_name}{h.address ? ` · ${h.address}` : ''}
           {h.star_rating && <span className="flex">{Array.from({ length: h.star_rating }, (_, k) => <Star key={k} className="w-3.5 h-3.5 fill-warning text-warning" />)}<span className="sr-only">{h.star_rating} stars</span></span>}</p>
       </div>
@@ -61,7 +61,7 @@ export default function HotelDetail() {
         <div className="space-y-1"><Label htmlFor="av-out">Check-out</Label><Input id="av-out" type="date" value={form.check_out} onChange={e => setForm({ ...form, check_out: e.target.value })} /></div>
         <div className="space-y-1"><Label htmlFor="av-g">Guests</Label><Input id="av-g" inputMode="numeric" value={form.guests} onChange={e => setForm({ ...form, guests: e.target.value })} /></div>
         <div className="space-y-1"><Label htmlFor="av-r">Rooms</Label><Input id="av-r" inputMode="numeric" value={form.rooms} onChange={e => setForm({ ...form, rooms: e.target.value })} /></div>
-        <Button type="submit" className="gradient-primary text-primary-foreground">Check availability</Button>
+        <Button type="submit">Check availability</Button>
         {formError && <p role="alert" className="col-span-full text-sm text-destructive">{formError}</p>}
       </form>
 
@@ -76,7 +76,7 @@ export default function HotelDetail() {
             {search && <p className="text-sm">{o.nights} night{o.nights === 1 ? '' : 's'} · <strong>{formatMinor(o.total_minor, o.room_type.currency)}</strong> for {search.rooms} room{search.rooms === 1 ? '' : 's'}</p>}
             {o.reason && <p className={`text-xs ${o.can_book ? '' : 'text-muted-foreground'}`}>{o.reason}</p>}
             {search && o.can_book && <p className="text-xs text-success">{o.available_rooms} room{o.available_rooms === 1 ? '' : 's'} available</p>}
-            <Button size="sm" className="gradient-primary text-primary-foreground" disabled={!search || !o.can_book} onClick={() => setChoice(o)}>Book</Button>
+            <Button size="sm" disabled={!search || !o.can_book} onClick={() => setChoice(o)}>Book</Button>
           </li>
         ))}
       </ul>

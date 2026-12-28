@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { ApiError } from '@/lib/api/client';
 import type { Itinerary } from '@/lib/api/itineraries';
 import type { Optimization, Weights } from '@/lib/api/optimization';
-import { formatDistance } from '@/lib/format';
+import { formatDistance, formatDateTime } from '@/lib/format';
 import { useApplyOptimization, useOptimizationHistory, useOptimize } from '@/hooks/useRouting';
 import ItineraryMap, { type MapRoute } from '@/components/itinerary/ItineraryMap';
 import { dayColor } from '@/lib/mapColors';
@@ -63,7 +63,7 @@ export default function OptimizationPanel({ it }: { it: Itinerary }) {
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2"><Switch id="opt-improve" checked={improve} onCheckedChange={setImprove} /><Label htmlFor="opt-improve" className="text-sm">Search longer (not repeatable)</Label></div>
-          <Button onClick={run} disabled={!hasActivities || optimize.isPending} className="gradient-primary text-primary-foreground">{optimize.isPending ? 'Optimizing…' : 'Preview optimization'}</Button>
+          <Button onClick={run} disabled={!hasActivities || optimize.isPending}>{optimize.isPending ? 'Optimizing…' : 'Preview optimization'}</Button>
           {!hasActivities && <span className="text-xs text-muted-foreground">Add activities first.</span>}
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function OptimizationPanel({ it }: { it: Itinerary }) {
           {o.notes.filter(n => !n.includes('great-circle')).length > 0 && <ul className="text-xs text-muted-foreground space-y-1">{o.notes.filter(n => !n.includes('great-circle')).map(n => <li key={n}>• {n}</li>)}</ul>}
           {o.after && o.after.metrics.violations.length > 0 && <ul role="alert" className="text-xs text-destructive space-y-1">{o.after.metrics.violations.map(v => <li key={v.message}>• {v.message}</li>)}</ul>}
           <div className="flex gap-3">
-            <Button onClick={applyIt} disabled={!canApply || apply.isPending} className="gradient-primary text-primary-foreground">{apply.isPending ? 'Applying…' : 'Apply this route'}</Button>
+            <Button onClick={applyIt} disabled={!canApply || apply.isPending}>{apply.isPending ? 'Applying…' : 'Apply this route'}</Button>
             <Button variant="outline" onClick={() => setResult(null)}>Discard preview</Button>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function OptimizationPanel({ it }: { it: Itinerary }) {
       {history.data && history.data.length > 0 && (
         <div className="text-xs text-muted-foreground space-y-1" aria-label="Optimization history">
           <p className="font-medium text-foreground text-sm">Earlier optimizations</p>
-          <ul>{history.data.slice(0, 5).map(h => <li key={h.id}>{new Date(h.created_at).toLocaleString()} · {h.status} · {h.delta ? `${h.delta.distance_pct} distance, ${h.delta.travel_pct} travel time` : 'no change'} · {h.applied ? 'applied' : 'not applied'}</li>)}</ul>
+          <ul>{history.data.slice(0, 5).map(h => <li key={h.id}>{formatDateTime(h.created_at)} · {h.status} · {h.delta ? `${h.delta.distance_pct} distance, ${h.delta.travel_pct} travel time` : 'no change'} · {h.applied ? 'applied' : 'not applied'}</li>)}</ul>
         </div>
       )}
     </section>

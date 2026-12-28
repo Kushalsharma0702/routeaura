@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { EmptyState, ErrorState, GridSkeleton } from '@/components/QueryState';
 import RecommendationCard from '@/components/recommendations/RecommendationCard';
 import { useRecommendations } from '@/hooks/useRecommendations';
@@ -10,7 +10,7 @@ export default function RecommendationsSection() {
   return (
     <section aria-labelledby="reco-h" className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 id="reco-h" className="text-lg font-display font-semibold text-foreground flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" />Recommended for you</h2>
+        <h2 id="reco-h" className="text-lg font-display font-semibold text-foreground flex items-center gap-2">Recommended for you</h2>
         <Link to="/dashboard/recommendations" className="text-sm text-primary hover:underline inline-flex items-center gap-1">Tune &amp; see more <ArrowRight className="w-4 h-4" /></Link>
       </div>
       {isLoading && <GridSkeleton count={3} height="h-80" />}

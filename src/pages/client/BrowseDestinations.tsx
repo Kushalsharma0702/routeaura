@@ -33,7 +33,7 @@ export default function BrowseDestinations() {
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">Destinations</h1>
+        <h1 className="text-2xl font-display font-semibold text-foreground">Destinations</h1>
         <p className="text-sm text-muted-foreground mt-1">Explore places to visit across the world</p>
       </div>
 

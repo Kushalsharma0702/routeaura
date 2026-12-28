@@ -143,7 +143,7 @@ export default function DestinationFormDialog({ open, onOpenChange, destination,
           </div>
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={save.isPending} className="gradient-primary text-primary-foreground">
+            <Button type="submit" disabled={save.isPending}>
               {save.isPending ? 'Saving…' : destination ? 'Save Changes' : 'Create'}
             </Button>
           </div>

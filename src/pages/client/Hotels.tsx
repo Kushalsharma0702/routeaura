@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EmptyState, ErrorState, GridSkeleton, Pager } from '@/components/QueryState';
@@ -29,7 +28,7 @@ export default function Hotels() {
 
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
-      <div><h1 className="text-2xl font-display font-bold text-foreground">Hotels</h1><p className="text-sm text-muted-foreground mt-1">Find a place to stay and book it</p></div>
+      <div><h1 className="text-2xl font-display font-semibold text-foreground">Hotels</h1><p className="text-sm text-muted-foreground mt-1">Find a place to stay and book it</p></div>
       <div className="flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1 max-w-sm"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input aria-label="Search hotels" placeholder="Search hotels…" value={search} className="pl-9" onChange={e => setSearch(e.target.value)} /></div>
@@ -45,17 +44,18 @@ export default function Hotels() {
       {data?.items.length === 0 && <EmptyState title={filtered ? 'No hotels match your filters' : 'No hotels yet'} hint={filtered ? 'Try removing a filter.' : 'Check back soon.'} />}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {data?.items.map((h, i) => (
-          <motion.div key={h.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}>
+          <div key={h.id}>
             <Link to={`/dashboard/hotels/${h.slug}`} aria-label={`${h.name}, ${h.destination_name}`} className="block bg-card rounded-xl border border-border/50 shadow-card hover:shadow-card-hover transition-shadow overflow-hidden">
-              <div className="relative h-32 gradient-primary flex items-end p-4 overflow-hidden">{h.images[0] && <img src={h.images[0]} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />}<div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" /><span className="relative text-primary-foreground font-display font-semibold">{h.name}</span></div>
+              {h.images[0] && <img src={h.images[0]} alt="" loading="lazy" className="w-full h-32 object-cover" />}
               <div className="p-4 space-y-2">
+                <h2 className="font-display font-semibold text-card-foreground">{h.name}</h2>
                 <p className="text-sm text-muted-foreground">{h.destination_name}</p>
                 <p className="flex items-center gap-1 text-sm">{h.star_rating ? Array.from({ length: h.star_rating }, (_, k) => <Star key={k} className="w-3.5 h-3.5 fill-warning text-warning" />) : null}<span className="sr-only">{h.star_rating} star hotel</span></p>
                 <p className="text-sm">{h.from_price_minor == null ? 'No rooms listed' : <>From <strong>{formatMinor(h.from_price_minor, h.currency)}</strong> per night</>}</p>
                 {h.source === 'seed' && <p className="text-[11px] text-muted-foreground">Illustrative listing with placeholder pricing.</p>}
               </div>
             </Link>
-          </motion.div>
+          </div>
         ))}
       </div>
       {data && <Pager page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />}

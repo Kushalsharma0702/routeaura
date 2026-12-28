@@ -62,7 +62,8 @@ describe('Admin hotels', () => {
     renderRoute(<ManageHotels />);
     expect(await screen.findByText('Draft Inn')).toBeInTheDocument();
     expect(screen.getByText('Draft')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Delete Draft Inn' }));
+    await user.click(screen.getByRole('button', { name: 'More actions for Draft Inn' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     const buttons = await screen.findAllByRole('button', { name: /Delete/ });
     await user.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.path === '/admin/hotels/h2')).toBe(true));

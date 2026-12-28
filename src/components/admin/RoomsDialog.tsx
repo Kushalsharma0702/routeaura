@@ -59,7 +59,7 @@ export default function RoomsDialog({ hotel, onClose }: { hotel: Hotel | null; o
           <div className="space-y-1"><Label htmlFor="r-total">Rooms</Label><Input id="r-total" inputMode="numeric" value={f.total} onChange={e => setF({ ...f, total: e.target.value })} /></div>
           <div className="flex items-center gap-2 col-span-2"><Switch id="r-act" checked={f.active} onCheckedChange={v => setF({ ...f, active: v })} /><Label htmlFor="r-act">Active</Label></div>
           <div className="col-span-2 sm:col-span-3 flex gap-2 justify-end">{editing && <Button type="button" variant="outline" onClick={() => startEdit(null)}>Cancel edit</Button>}
-            <Button type="submit" disabled={save.isPending} className="gradient-primary text-primary-foreground">{editing ? 'Save room' : 'Add room'}</Button></div>
+            <Button type="submit" disabled={save.isPending}>{editing ? 'Save room' : 'Add room'}</Button></div>
         </form>
         {invFor && (
           <form onSubmit={applyInventory} className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end border-t border-border/50 pt-4" aria-label={`Inventory for ${invFor.name}`}>

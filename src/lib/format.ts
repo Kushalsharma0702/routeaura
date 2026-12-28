@@ -37,3 +37,11 @@ export function hoursToText(hours: OpeningHours | null, day: string): string {
   if (spans === undefined) return '';
   return spans.length === 0 ? 'closed' : spans.map(s => `${s[0]}-${s[1]}`).join(', ');
 }
+
+/** "2027-01-10" or an ISO timestamp -> "10 Jan 2027". Date-only values are not shifted by the viewer's time zone. */
+export const formatDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', iso.length === 10 ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', year: 'numeric' })
+    .format(new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso));
+
+export const formatDateTime = (iso: string) =>
+  `${formatDate(iso)}, ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;

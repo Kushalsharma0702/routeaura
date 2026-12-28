@@ -116,7 +116,7 @@ describe('Itinerary detail', () => {
     expect(screen.getByText(/deterministic planner \(no AI model was used\)/)).toBeInTheDocument();
     expect(screen.getAllByText(/~12 min \/ 4\.2 km from previous stop \(estimate\)/)).toHaveLength(2);
     expect(screen.getByText('Entry fee unknown (not included in totals)')).toBeInTheDocument();
-    expect(screen.getAllByText('Opening hours not verified').length).toBe(2);
+    expect(screen.getByText('For every stop on this day: opening hours not verified')).toBeInTheDocument();   // shared by both stops, so said once
     const budget = screen.getByRole('region', { name: 'Budget breakdown' });
     expect(within(budget).getByText('₹13,200')).toBeInTheDocument();
     expect(within(budget).getByText(/1 activity has no known entry fee/)).toBeInTheDocument();

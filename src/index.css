@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Monda:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Monda:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -15,16 +15,16 @@
     --popover: 0 0% 100%;
     --popover-foreground: 180 60% 15%;
 
-    --primary: 180 50% 35%;
+    --primary: 180 52% 29%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 200 20% 90%;
     --secondary-foreground: 180 60% 15%;
 
     --muted: 200 20% 92%;
-    --muted-foreground: 200 15% 45%;
+    --muted-foreground: 200 15% 39%;
 
-    --accent: 30 45% 55%;
+    --accent: 30 50% 39%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -32,14 +32,14 @@
 
     --border: 200 20% 85%;
     --input: 200 20% 85%;
-    --ring: 180 50% 35%;
+    --ring: 180 52% 29%;
 
     --radius: 0.75rem;
 
-    --success: 180 50% 35%;
+    --success: 180 52% 29%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 30 45% 55%;
+    --warning: 30 55% 38%;
     --warning-foreground: 0 0% 100%;
 
     --sidebar-background: 180 60% 15%;
@@ -99,48 +99,20 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer utilities {
-  .glass {
-    @apply bg-card/80 backdrop-blur-xl border border-border/50;
+  /* Height of the phone bottom bar, so content and messages can sit above it */
+  .pb-nav {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
+}
 
-  .glass-strong {
-    @apply bg-card/60 backdrop-blur-2xl border border-border/30;
-    box-shadow: 0 8px 32px 0 hsl(224 25% 12% / 0.04);
-  }
-
-  .gradient-primary {
-    background: linear-gradient(135deg, hsl(180 50% 35%), hsl(180 45% 40%));
-  }
-
-  .gradient-accent {
-    background: linear-gradient(135deg, hsl(30 45% 55%), hsl(30 50% 50%));
-  }
-
-  .gradient-sidebar {
-    background: linear-gradient(180deg, hsl(180 60% 15%), hsl(180 55% 12%));
-  }
-
-  .gradient-hero {
-    background: linear-gradient(135deg, hsl(180 50% 35%), hsl(30 45% 55%));
-  }
-
-  .shadow-card {
-    box-shadow: 0 1px 3px 0 hsl(224 25% 12% / 0.04), 0 1px 2px -1px hsl(224 25% 12% / 0.04);
-  }
-
-  .shadow-card-hover {
-    box-shadow: 0 10px 25px -5px hsl(224 25% 12% / 0.08), 0 8px 10px -6px hsl(224 25% 12% / 0.06);
-  }
-
-  .shadow-glass {
-    box-shadow: 0 8px 32px 0 hsl(224 25% 12% / 0.06), inset 0 1px 0 0 hsl(0 0% 100% / 0.1);
-  }
-
-  .font-display {
-    font-family: 'Monda', 'Inter', system-ui, sans-serif;
+/* Keep toast messages above the phone bottom bar */
+@media (max-width: 1023px) {
+  [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
   }
 }
