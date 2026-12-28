@@ -17,6 +17,15 @@ export class ApiError extends Error {
   }
 }
 
+/** The server's specific reason for a failed request; validation errors carry it in details. */
+export function errorMessage(err: unknown, fallback: string): string {
+  if (!(err instanceof ApiError)) return fallback;
+  if (err.code === 'validation_error' && Array.isArray(err.details) && err.details[0]) {
+    return String(err.details[0].message).replace(/^Value error, /, '');
+  }
+  return err.message;
+}
+
 let accessToken: string | null = null;
 let onSessionExpired: (() => void) | null = null;
 

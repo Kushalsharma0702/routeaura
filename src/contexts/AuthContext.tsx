@@ -6,7 +6,7 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authApi, type RegisterInput } from '@/lib/api/auth';
-import { ApiError, setSessionExpiredHandler, type ApiUser } from '@/lib/api/client';
+import { errorMessage, setSessionExpiredHandler, type ApiUser } from '@/lib/api/client';
 
 export interface AuthUser {
   id: string;
@@ -41,15 +41,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-function messageFor(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.code === 'validation_error' && Array.isArray(err.details) && err.details[0]) {
-      return String(err.details[0].message).replace(/^Value error, /, '');
-    }
-    return err.message;
-  }
-  return 'Cannot reach the server. Please try again.';
-}
+const messageFor = (err: unknown) => errorMessage(err, 'Cannot reach the server. Please try again.');
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);

@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ErrorState } from '@/components/QueryState';
-import { ApiError } from '@/lib/api/client';
+import { errorMessage } from '@/lib/api/client';
 import type { TripRequest } from '@/lib/api/itineraries';
 import { numField, rupeesToMinor, splitList, toNum } from '@/lib/forms';
 import { useDestinations } from '@/hooks/useCatalog';
@@ -21,6 +21,8 @@ import { usePreferences } from '@/hooks/useUsers';
 const STYLES = ['budget', 'comfort', 'luxury', 'adventure', 'relaxed'];
 const STAYS = ['hotel', 'hostel', 'resort', 'homestay'];
 const NONE = 'none';
+// Local calendar date as YYYY-MM-DD, the format date inputs use.
+const today = () => new Date().toLocaleDateString('en-CA');
 
 const schema = z.object({
   destination: z.string().min(1, 'Choose a destination'),
@@ -34,6 +36,8 @@ const schema = z.object({
   if (!v.days && !(v.startDate && v.endDate) && !v.prompt.trim()) ctx.addIssue({ code: 'custom', path: ['days'], message: 'Enter the number of days or both dates' });
   if (v.endDate && !v.startDate) ctx.addIssue({ code: 'custom', path: ['startDate'], message: 'Start date is required with an end date' });
   if (v.startDate && v.endDate && v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'End date must not be before the start date' });
+  if (v.startDate && v.startDate < today()) ctx.addIssue({ code: 'custom', path: ['startDate'], message: 'Start date cannot be in the past' });
+  if (v.startDate && v.endDate && (Date.parse(v.endDate) - Date.parse(v.startDate)) / 86_400_000 >= 14) ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'A trip can be at most 14 days' });
   const hasStart = [v.startName, v.startLat, v.startLng].filter(Boolean).length;
   if (hasStart && hasStart < 3) ctx.addIssue({ code: 'custom', path: ['startName'], message: 'Give the start place a name, latitude and longitude, or clear all three' });
 });
@@ -71,7 +75,7 @@ export default function Planner() {
     };
     generate.mutate(req, {
       onSuccess: it => { toast.success('Itinerary created'); navigate(`/dashboard/itineraries/${it.id}`); },
-      onError: e => toast.error(e instanceof ApiError ? e.message : 'Could not create the itinerary'),
+      onError: e => toast.error(errorMessage(e, 'Could not create the itinerary')),
     });
   };
   const err = (m?: string) => m && <p className="text-xs text-destructive" role="alert">{m}</p>;
@@ -96,8 +100,8 @@ export default function Planner() {
           </div>
           <div className="space-y-2"><Label htmlFor="t-days">Days</Label><Input id="t-days" inputMode="numeric" {...register('days')} />{err(errors.days?.message)}</div>
           <div className="space-y-2"><Label htmlFor="t-trav">Travelers</Label><Input id="t-trav" inputMode="numeric" {...register('travelers')} />{err(errors.travelers?.message)}</div>
-          <div className="space-y-2"><Label htmlFor="t-start">Start date (optional)</Label><Input id="t-start" type="date" {...register('startDate')} />{err(errors.startDate?.message)}</div>
-          <div className="space-y-2"><Label htmlFor="t-end">End date (optional)</Label><Input id="t-end" type="date" {...register('endDate')} />{err(errors.endDate?.message)}</div>
+          <div className="space-y-2"><Label htmlFor="t-start">Start date (optional)</Label><Input id="t-start" type="date" min={today()} {...register('startDate')} />{err(errors.startDate?.message)}</div>
+          <div className="space-y-2"><Label htmlFor="t-end">End date (optional)</Label><Input id="t-end" type="date" min={v.startDate || today()} {...register('endDate')} />{err(errors.endDate?.message)}</div>
           <div className="space-y-2"><Label htmlFor="t-budget">Total budget (₹, optional)</Label><Input id="t-budget" inputMode="decimal" {...register('budget')} />{err(errors.budget?.message)}</div>
           <div className="space-y-2"><Label htmlFor="t-int">Interests</Label><Input id="t-int" placeholder="history, food, adventure" {...register('interests')} /></div>
           <div className="space-y-2">

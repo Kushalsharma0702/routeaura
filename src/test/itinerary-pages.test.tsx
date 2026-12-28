@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { Route, Routes } from 'react-router-dom';
@@ -38,6 +38,29 @@ describe('Planner form', () => {
     await user.click(screen.getByRole('button', { name: /Create itinerary/ }));
     expect(await screen.findByText('Travelers is required')).toBeInTheDocument();
     expect(screen.getByText(/Days must be between 1 and 14/)).toBeInTheDocument();
+  });
+
+  it('rejects past and over-long date ranges, and shows the server reason for a 422', async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(plannerApi({ 'POST /itineraries/generate': () => new Response(
+      JSON.stringify({ error: { code: 'validation_error', message: 'Invalid request', details: [{ field: '', message: 'Value error, start_date cannot be in the past' }] } }),
+      { status: 422, headers: { 'content-type': 'application/json' } }) }));
+    planner();
+    await waitFor(() => expect(screen.getByLabelText('Interests')).toHaveValue('history, food'));
+    await user.click(screen.getByRole('combobox', { name: 'Destination' }));
+    await user.click(await screen.findByRole('option', { name: /Jaipur/ }));
+    const start = screen.getByLabelText('Start date (optional)'), end = screen.getByLabelText('End date (optional)');
+    const submit = () => user.click(screen.getByRole('button', { name: /Create itinerary/ }));
+    fireEvent.change(start, { target: { value: '2020-01-01' } });
+    fireEvent.change(end, { target: { value: '2020-01-20' } });
+    await submit();
+    expect(await screen.findByText('Start date cannot be in the past')).toBeInTheDocument();
+    expect(screen.getByText('A trip can be at most 14 days')).toBeInTheDocument();
+    expect(calls.some(c => c.method === 'POST')).toBe(false);
+    fireEvent.change(start, { target: { value: '2099-01-01' } });
+    fireEvent.change(end, { target: { value: '2099-01-03' } });
+    await submit();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('start_date cannot be in the past'));
   });
 
   it('pre-fills from saved preferences, posts the trip request and opens the new itinerary', async () => {
